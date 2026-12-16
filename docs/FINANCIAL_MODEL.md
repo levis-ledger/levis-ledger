@@ -1,6 +1,6 @@
 # Financial model (Phase 0 proposal)
 
-Status: **proposed**. Formulas are written here before any code (spec §6, §9). Each rule below gets automated tests (spec §30) in Phase 2. Section references point to `PRODUCT_REQUIREMENTS.md`.
+Status: **approved by Jeff 2026-12-16; implemented in Phase 2** (`supabase/migrations/20261217000000_money_engine.sql`). §12 lists the detailed rules chosen during implementation (D-009). Formulas are written here before any code (spec §6, §9). Each rule below gets automated tests (spec §30) in Phase 2. Section references point to `PRODUCT_REQUIREMENTS.md`.
 
 ## 1. Conventions
 - All money is **integer cents** (`bigint`). No floating point anywhere in money paths.
@@ -102,3 +102,27 @@ A reconciliation period selects approved, unsettled obligations. A settlement pa
 2. Whether investment contributions count toward the long-term savings target.
 3. Levi's age-18 transition date.
 4. December opening amounts: discretionary budget, outstanding family and friend balances, existing funds and goals, optional account balances.
+
+## 12. Implementation rules chosen in Phase 2 (D-009, flagged for Jeff's review)
+The spec left these details open. Each was settled conservatively; any of them can be changed later.
+
+1. **Corrections.** A record is never edited. A correction voids the original and posts a replacement that links back to it, with a required reason. An edit to an approved expense goes back to *pending*.
+2. **Refunds** are negative transactions. Every effect (owed amounts, friend balances, budget, funds) reverses automatically.
+3. **Who must approve.** An expense needs parent approval when the parent card paid for it or any part is parent-covered (setting `approval_scope`, which parents can widen to "all expenses"). Purely personal Levi-paid expenses need none. **A parent who enters an expense approves it by doing so.** Opening family balances entered by a parent count as approved; entered by Levi, they wait for a parent.
+4. **Rejected** expenses stay in the ledger and create no approved obligation until corrected or voided. Only a *pending* expense can be rejected; an approved one is corrected instead.
+5. **Friend amounts on a parent-card purchase** follow that purchase's approval (shown as pending until approved). A repayment or forgiveness can never exceed what the friend owes.
+6. **Employment:** one record per pay period (duplicates refused). The family deduction can't exceed compensation. Gifts have no deduction.
+7. **Savings rate** is stored in basis points (3300 = 33%), applies to all records until changed, and a change can only start today or later, so past targets never move.
+8. **Savings "actual"** = contributions − withdrawals + transfers into savings (from a fund, for example) in the period. Opening balances and adjustments are not contributions. Investments count only once the family turns that option on (onboarding item §11.2).
+9. **Gifts and other income** can be split between spending (a budget adjustment), savings, investments and funds, never more than the gift itself.
+10. **Budget arithmetic** (extends §7):
+    `spendable = discretionary + carryforward_in + adjustments − fund reserve (net of releases) − savings taken from the budget − carryforward_out`
+    `used = Levi-cost lines not charged to a fund + money fronted for friends − friend repayments received`
+    `available = spendable − used`. Warnings compare *used* with *spendable*. Pending **and rejected** Levi-cost items count (conservative).
+11. **Partial month:** `discretionary = round_half_up(monthly × days from start date to month end inclusive ÷ days in month)`.
+12. **Weekly allowance:** for a future month, all its days count; for a past month there is none.
+13. **Month end:** Levi closes a month from its last day on. He chooses carryforward, savings and fund amounts that together can't exceed what is left. Anything not chosen is not carried. **A deficit always carries forward** so overspending is never forgotten. Months close in order; a closed month's budget can't be changed.
+14. **Funds** can never go negative: a purchase larger than the fund is split into a fund line and an unrestricted line. A fund can be closed only when empty.
+15. **Optional account balances** are tracked only for Levi's own debit and cash accounts (opening + entries + income received − purchases).
+16. **Known gap (Phase 4):** a receipt entered late into an already-closed month is recorded correctly in the ledger and family balances, but its effect on that month's budget is not yet moved into the next month. Reconciliation (Phase 4) will handle late items.
+17. Settlement of family obligations is Phase 4. Until then "unsettled" means all approved obligations.

@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 1 (foundation) COMPLETE 2026-12-16. Next: Phase 2 (core financial engine).
+**Phase:** 2 (core financial engine) built and tested 2026-12-16. Next: Phase 3 (receipt workflows).
 **Last updated:** 2026-12-16
 
 ## Done
@@ -19,6 +19,12 @@
 - Fixes during acceptance: Supabase sends 8-digit codes (app accepts 6–8, PR #2). The Home Screen app now updates itself on reopen (PR #3).
 - Still to observe (not blocking): Mac Safari sign-in, and the iPhone staying signed in after several days closed.
 - Levi's login: created when Jeff provides Levi's email (dashboard Add user, Auto Confirm, then Claude adds the member row).
+
+## Phase 2 progress
+- Migration `money_engine` (`supabase/migrations/20261217000000_money_engine.sql`): all money rules in Postgres, read-only tables plus checked functions. Rules: `FINANCIAL_MODEL.md` (§12 = details chosen in Phase 2, D-009, awaiting Jeff's skim).
+- Gate: 153 deterministic accounting tests pass locally and in CI (182 database tests total). Coverage: `TESTING.md`.
+- No screens yet for the money engine; those come in Phase 3 (receipts/manual entry) and Phase 5 (dashboards).
+- Known gap for Phase 4: late entries into a closed month (see `FINANCIAL_MODEL.md` §12.16).
 
 ## Deferred blockers
 - Custom SMTP (levisledger@gmail.com app password, D-008): required before Levi or Valerie can sign in.
