@@ -58,11 +58,12 @@ Supabase pauses free projects after 7 days without activity. Mitigation:
 - If the project does pause anyway, the watchdog emails Jeff with the one-click restore link. No data is lost while paused.
 - This is documented in `OPERATIONS.md` (Phase 6). Re-verify Supabase's definition of "activity" before Phase 7.
 
-## 5. Storage budget (1 GB)
+## 5. Storage budget (1 GB) and Google Drive archive
 
-- Phone photos are downsized and compressed in the browser (target about 250 KB, legibility checked) before upload. The original is kept only if compression would harm legibility.
-- About 1 GB ÷ 250 KB is roughly 4,000 receipts, which is several years at family volume.
-- Warnings at 70, 85 and 95 percent. Older evidence is archived to Google Drive with links preserved. Nothing is ever silently deleted.
+- Phone photos are downsized and compressed in the browser (target about 250 KB, legibility checked) before upload.
+- About 1 GB ÷ 250 KB is roughly 4,000 receipts. At about 50 receipts a month, that is around 6 years before the archive is needed. It is built in Phase 6 so it is ready, but expect it to stay idle for years.
+- Warnings at 70, 85 and 95 percent.
+- Older originals move to Google Drive (levisledger@gmail.com). Full design is in `BACKUP_AND_RECOVERY.md` §3 (decision D-006).
 
 ## 6. Development and testing environment
 

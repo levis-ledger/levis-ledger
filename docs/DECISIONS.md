@@ -2,6 +2,9 @@
 
 Newest first. "Proposed" items need Jeff's approval before they are treated as final.
 
+## D-006 (proposed, 2026-12-16): Archive old receipt originals to Google Drive
+Jeff asked for Drive-based archiving of older receipts. Design: `BACKUP_AND_RECOVERY.md` §3. Key safeguards: only completed reconciliation periods are archived, checksums are verified, thumbnails and data stay in Supabase, nothing is ever shared by link, and Supabase originals are removed **only after Jeff approves removal and a second offline copy exists**.
+
 ## D-005 (proposed, 2026-12-16): Receipt AI is optional and runs only on Jeff's Mac
 Tier-3 AI runs only through a local worker on Jeff's Mac, using `claude -p` (signed in with Jeff's Claude plan) or Codex CLI (ChatGPT sign-in). There are no API keys and no browser automation. As of 2026-12, Anthropic states that `claude -p` signed in with a plan draws from subscription limits. Terms have changed during 2026, so this is re-verified before the worker is enabled in Phase 6. The app is fully usable without it (spec §15).
 
