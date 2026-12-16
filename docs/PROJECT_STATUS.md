@@ -11,7 +11,9 @@
 
 ## Phase 1 progress
 - Built and tested locally: sign-in, roles, audit, receipt storage, app shell (see `CHANGELOG.md`, `TESTING.md`).
-- Next: merge, apply the migration to `gvtvitcckqupzvgztjua`, Jeff sets the dashboard auth settings, deploy to Vercel, test on a real iPhone.
+- PR #1 merged 2026-12-16. Migration `foundation` applied to `gvtvitcckqupzvgztjua` (ref verified first). Post-check: every public table has RLS, the receipts bucket is private, there are 2 storage policies, and 1 settings row exists.
+- Supabase security advisor (2026-12-16): `whoami` and `renew_parental_access` are callable by signed-in users **by design** (each checks the caller's role itself). `rls_auto_enable` is Supabase's own event-trigger helper (it auto-enables RLS on new tables). It cannot be called through the API, so it is accepted.
+- Next: Jeff sets the dashboard auth settings (sign-ups off, OTP 600 s) and creates the Vercel project. Then: add Jeff as the first member, test sign-in on a real iPhone, and set the Supabase Site URL to the Vercel address.
 
 ## Deferred blockers
 - Custom SMTP (levisledger@gmail.com app password, D-008): required before Levi or Valerie can sign in.
