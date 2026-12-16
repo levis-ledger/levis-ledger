@@ -9,6 +9,10 @@
 - Architecture proposed (`ARCHITECTURE.md`). Financial model proposed (`FINANCIAL_MODEL.md`).
 - Dev environment inspected. Supabase project `gvtvitcckqupzvgztjua` verified read-only (empty, healthy, free plan).
 
+## Phase 1 progress
+- Built and tested locally: sign-in, roles, audit, receipt storage, app shell (see `CHANGELOG.md`, `TESTING.md`).
+- Next: merge, apply the migration to `gvtvitcckqupzvgztjua`, Jeff sets the dashboard auth settings, deploy to Vercel, test on a real iPhone.
+
 ## Deferred blockers
 - Custom SMTP (levisledger@gmail.com app password, D-008): required before Levi or Valerie can sign in.
 
