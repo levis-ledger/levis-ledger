@@ -1,15 +1,22 @@
 # Decisions log
 
-Newest first. "Proposed" items need Jeff's approval before they are treated as final.
+Newest first.
 
-## D-007 (proposed, 2026-12-16): Login stays light for Levi and Valerie
+2026-12-16: Jeff approved the full Phase 0 plan and the financial model as proposed ("OK with the rest of the plan").
+
+## D-008 (2026-12-16): Gmail SMTP deferred
+Jeff chose to skip the levisledger@gmail.com 2-Step Verification / app password for now. Phase 1 uses Supabase's built-in test mailer, which only delivers to Supabase org team members and is heavily rate-limited. **Custom SMTP is required before Levi or Valerie can sign in** (Phase 7 onboarding at the latest).
+
+"Proposed" items need Jeff's approval before they are treated as final.
+
+## D-007 (APPROVED by Jeff, 2026-12-16): Login stays light for Levi and Valerie
 - No passwords and no authenticator apps for family members. Sign-in is an emailed 6-digit code (Supabase Auth email OTP), invite-only.
 - After one sign-in, a device stays signed in (Supabase refresh sessions don't expire by default). A new code is needed only after signing out, on a new device, if a parent or Jeff revokes the session, or at the age-18 transition.
 - On iPhone the app is added to the Home Screen. Home Screen web apps keep their sign-in, unlike plain Safari tabs, which can lose stored data after about 7 days unused. Re-verify on a real iPhone in Phase 1.
 - The only 2-Step Verification in the whole system is a one-time setup on levisledger@gmail.com by Jeff, so that Gmail can send the codes. Levi and Valerie never see it.
 - Optional later: passkeys (Face ID / Touch ID) if code emails prove annoying. Not in scope for Phase 1.
 
-## D-006 (proposed, 2026-12-16): Archive old receipt originals to Google Drive
+## D-006 (APPROVED by Jeff, 2026-12-16): Archive old receipt originals to Google Drive
 Jeff asked for Drive-based archiving of older receipts. Design: `BACKUP_AND_RECOVERY.md` §3. Key safeguards: only completed reconciliation periods are archived, checksums are verified, thumbnails and data stay in Supabase, nothing is ever shared by link, and Supabase originals are removed **only after Jeff approves removal and a second offline copy exists**.
 
 ## D-005 (APPROVED by Jeff, 2026-12-16): Receipt AI is optional and runs only on Jeff's Mac
@@ -17,10 +24,10 @@ Jeff: AI reading "may be necessary to help decipher things... should not take mu
 
 Tier-3 AI runs only through a local worker on Jeff's Mac, using `claude -p` (signed in with Jeff's Claude plan) or Codex CLI (ChatGPT sign-in). There are no API keys and no browser automation. As of 2026-12, Anthropic states that `claude -p` signed in with a plan draws from subscription limits. Terms have changed during 2026, so this is re-verified before the worker is enabled in Phase 6. The app is fully usable without it (spec §15).
 
-## D-004 (proposed, 2026-12-16): Scheduling lives in Supabase pg_cron and Google Apps Script, not Vercel
+## D-004 (APPROVED by Jeff, 2026-12-16): Scheduling lives in Supabase pg_cron and Google Apps Script, not Vercel
 Vercel Hobby cron runs at most once a day, which is too slow for 15–30 minute Gmail intake. Apps Script (in levisledger@gmail.com) handles Gmail intake, backups to Drive, and the external watchdog. `pg_cron` handles in-database jobs.
 
-## D-003 (proposed, 2026-12-16): Static React PWA on Vercel Hobby; money logic in Postgres
+## D-003 (APPROVED by Jeff, 2026-12-16): Static React PWA on Vercel Hobby; money logic in Postgres
 All financial rules are enforced by Postgres functions, constraints and row-level security. The front end has no authority over money. Cloudflare Pages is the fallback host.
 
 ## D-002 (2026-12-16): Repository
