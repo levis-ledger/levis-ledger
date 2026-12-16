@@ -7,4 +7,4 @@
 - **Receipts** live in a private bucket (15 MB limit, images and PDF only). Members can read them; uploads go only into the uploader's own folder. No policy permits overwrite or delete.
 - **Audit log** is append-only (trigger blocks update and delete, even for the administrator).
 - **Secrets:** only the publishable key is in client code. Service keys, SMTP passwords and VAPID keys live in Supabase secret stores or `.env` (gitignored).
-- **Remote settings that must match the code** (set in the Supabase dashboard): sign-ups disabled, email OTP expiry 600 seconds, Site URL set to the production URL. Verified by Jeff (see `PROJECT_STATUS.md`).
+- **Remote settings that must match the code** (set in the Supabase dashboard): sign-ups disabled, email OTP expiry 600 seconds, Site URL set to https://levis-ledger.vercel.app, Magic Link email template shows {{ .Token }}. Verified by Jeff (see `PROJECT_STATUS.md`).
