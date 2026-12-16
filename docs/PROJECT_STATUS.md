@@ -10,13 +10,12 @@
 - Dev environment inspected. Supabase project `gvtvitcckqupzvgztjua` verified read-only (empty, healthy, free plan).
 
 ## Blocking Phase 1
-1. Approve the architecture (D-003 to D-005) and the financial model.
+1. Approve the architecture (D-003, D-004, D-006, D-007) and the financial model. D-005 (Mac AI worker) approved.
 2. levisledger@gmail.com: turn on 2-Step Verification and create a Gmail app password. Jeff enters it into Supabase Auth SMTP settings himself (never in chat).
 
 ## Not needed until later
 - Vercel Hobby account (Phase 1 end or Phase 5): sign up with the levis-ledger GitHub account.
 - Apps Script consent in levisledger@gmail.com (Phase 6).
-- Mac AI worker decision (Phase 6).
 - Onboarding facts: login emails, card nickname mapping, age-18 date, opening balances (Phase 7, see `FINANCIAL_MODEL.md` §11).
 
 ## Risks
