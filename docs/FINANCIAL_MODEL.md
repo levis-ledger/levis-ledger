@@ -1,0 +1,104 @@
+# Financial model (Phase 0 proposal)
+
+Status: **proposed**. Formulas are written here before any code (spec §6, §9). Each rule below gets automated tests (spec §30) in Phase 2. Section references point to `PRODUCT_REQUIREMENTS.md`.
+
+## 1. Conventions
+- All money is **integer cents** (`bigint`). No floating point anywhere in money paths.
+- Dates are calendar days in **America/New_York**. Timestamps are stored in UTC.
+- History is never edited in place. Corrections are new rows (reversal plus replacement) with an audit record of who, when, old value, new value and reason.
+- **Rounding:** percentages round half-up to the cent. Splits use the *largest-remainder* method (ties go to the earlier line) so parts always sum exactly to the total.
+
+## 2. Parties
+`LEVI`, `PARENTS` (one financial party; Jeff or Valerie act for it), and `FRIEND:<name>` (one per friend, no contact details).
+
+## 3. A purchase
+A transaction has a `total`, a `payment_source` and a date. Payment sources are `LEVI_DEBIT`, `LEVI_CASH` or `PARENT_CREDIT`, and several nicknames (for example "Physical" and "Digital") may point at one underlying source. The total is split into **allocation lines** (by item, amount, percentage or equal share, §8 and §16). **The lines must sum exactly to the total.** Each line has a *bearer*:
+
+| Bearer | Meaning |
+|---|---|
+| `LEVI` | Levi's own cost |
+| `PARENTS` | Covered by parents (needs approval while approval scope applies, §5) |
+| `FRIEND_TREATED` | Levi treats a friend. Levi's cost, category usually "Meals for friends" or "Gifts" |
+| `FRIEND_REPAY:<friend>` | Friend expected to repay Levi |
+
+**Payer** = `LEVI` for debit/cash, `PARENTS` for parent credit.
+
+Obligations created per line (this matches the table in spec §6):
+
+| Payer | Bearer | Ledger effect |
+|---|---|---|
+| LEVI | LEVI / FRIEND_TREATED | Levi personal expense. No obligation |
+| LEVI | PARENTS | Parents owe Levi the line amount |
+| PARENTS | LEVI / FRIEND_TREATED | Levi owes parents the line amount, plus Levi personal expense |
+| PARENTS | PARENTS | Parent-covered expense. No obligation |
+| LEVI | FRIEND_REPAY:f | f owes Levi |
+| PARENTS | FRIEND_REPAY:f | Levi owes parents **and** f owes Levi |
+
+Tax, tip, fees and discounts are spread across lines in proportion to item cost by default, with manual override. Largest-remainder rounding applies (§16).
+
+**Worked check (§16):** $100 bill on parent credit, Levi's food $25, friends $75.
+- Friends treated: parents bear $25. Levi owes parents $75, and Levi's personal expense is $75. Friend balance is $0.
+- Friends repay: Levi owes parents $75 and friends owe Levi $75. Levi's personal expense is $0 once the friends repay.
+
+## 4. Approval state
+Every obligation involving `PARENTS` is **provisional** until a parent approves it. Only **approved** obligations can be settled. Provisional amounts are shown, but separately (§6, §18). A material edit after approval sends the item back to provisional.
+
+## 5. Balances (all derived from ledger entries, never typed in)
+- `levi_owes_parents_gross` = Σ approved, unsettled Levi→Parents
+- `parents_owe_levi_gross` = Σ approved, unsettled Parents→Levi
+- `family_net` = difference of the two, with direction shown. Gross figures are always displayed too.
+- `friend_receivable[f]` = Σ amounts f owes − repayments − forgiven. **Never netted against family balances.**
+- Forgiving a friend balance turns the outstanding amount into a Levi personal expense (category "Gifts" or "Meals for friends").
+
+**Worked check (§18):** Levi owes $186.42 and parents owe $74.85, so Levi owes a net $111.57.
+
+## 6. Income, deduction and savings target (§7, §10)
+- Employment income is recorded at **compensation before family deduction** (`gross_comp`). The family deduction is a *settlement payment*, not an expense and not negative income.
+- `savings_target = round_half_up(gross_comp × rate)`, where `rate` is the effective-dated target (initially 33%). Gifts are excluded unless Levi allocates them.
+- **Worked check:** $600 employment. Levi owes $150 and parents owe $50, so the net deduction is $100. Received $500. Target is $198. Income stays $600.
+- When parents owe the net, it is paid in cash separately and recorded as a settlement, not income.
+
+## 7. Monthly budget and weekly allowance (§9)
+For month M:
+
+```
+unrestricted_available(M) =
+    discretionary_budget(M)              -- set by Levi
+  + carryforward_in(M)                   -- only what Levi chose at last month-end
+  − fund_contributions(M)                -- §8, moves money to reserves, not an expense
+  − levi_unrestricted_spend(M)           -- Levi-borne lines NOT charged to a fund
+  − friend_repay_outstanding_created(M)  -- cash Levi fronted for friends
+  + friend_repayments_received(M)        -- restores availability when actually received
+```
+
+- Expected reimbursements never count as available (§9).
+- Parent-covered lines never touch Levi's budget.
+- Provisional items count against the budget immediately (conservative), labelled "pending".
+
+```
+days_left  = days from today through the last day of M, inclusive (today counts; always ≥ 1)
+weekly     = if unrestricted_available ≤ 0 then 0
+             else min(unrestricted_available, floor(unrestricted_available × 7 / days_left))
+deficit    = max(0, −unrestricted_available), shown separately and never as an allowance
+```
+
+- Warnings at 75%, 90% and 100% of the discretionary budget used, and when entering a purchase that would exceed it. Warnings are informational only.
+- **Partial onboarding month (December 2026):** the budget is prorated by days remaining from the onboarding date unless Levi sets an explicit amount. The month is clearly labelled partial.
+
+## 8. Planned spending funds (§11)
+- A contribution moves an amount from unrestricted to the fund's reserve. It is **not an expense** and does **not** count toward the savings target.
+- A purchase charged to a fund is a real personal expense, but it reduces the **fund**, not unrestricted availability again. Any amount over the fund balance goes to unrestricted or another fund, as Levi chooses.
+- Release, transfer and closure move reserve back to unrestricted, to savings or to another fund.
+- **Worked check:** $500 budget, reserve $200, so $300 unrestricted. Next month reserve another $200, so the fund holds $400. Spend $350 from it, leaving $50.
+
+## 9. Savings, investments and balances (§10)
+Long-term savings, investments and optional account balances are separate ledgers of movements (contribution, withdrawal, adjustment, transfer). Progress is target versus actual. Opening balances are recorded as *opening entries*, never as income or expense (§31).
+
+## 10. Settlement (§18)
+A reconciliation period selects approved, unsettled obligations. A settlement payment (employment deduction, cash or other recorded method) is allocated against specific obligations, which prevents reuse. It needs confirmation from Levi **and one** parent. Any change after confirmation clears both confirmations. Partial settlement leaves the remainder carried forward. Completed periods are never overwritten. Adjustments are new versioned entries.
+
+## 11. Items to confirm at onboarding (spec §31–32; not blocking Phase 1)
+1. Which underlying payment method "Physical" and "Digital" each map to.
+2. Whether investment contributions count toward the long-term savings target.
+3. Levi's age-18 transition date.
+4. December opening amounts: discretionary budget, outstanding family and friend balances, existing funds and goals, optional account balances.

@@ -4,8 +4,12 @@ A ledger and budget app for Levi.
 
 ## Where things live
 
-- `docs/spec/` holds the **Levi's Ledger Master Specification**. It is the authoritative requirements document. If code and spec disagree, the spec wins until it is formally changed.
-- `docs/phase-0-findings.md` records the Phase 0 environment and infrastructure assessment.
+- `docs/PRODUCT_REQUIREMENTS.md`: the **Master Specification**, verbatim. It is authoritative. Amendments go in `docs/DECISIONS.md`.
+- `docs/PROJECT_STATUS.md`: the current phase, blockers and risks. Start here.
+- `docs/ARCHITECTURE.md`: system design and verified free-tier limits.
+- `docs/FINANCIAL_MODEL.md`: every money rule and formula, with worked checks.
+- `docs/DECISIONS.md`: decision log.
+- `CLAUDE.md` / `AGENTS.md`: rules for AI agents working here.
 
 ## Ground rules
 
