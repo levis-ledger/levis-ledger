@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/copy-ocr-assets.mjs && tsc -b && vite build",
+    "predev": "node scripts/copy-ocr-assets.mjs",
     "preview": "vite preview",
     "lint": "oxlint",
     "test": "vitest run",
@@ -14,8 +15,11 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "pdfjs-dist": "^5.7.284",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
@@ -23,6 +27,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "jpeg-js": "^0.4.4",
     "jsdom": "^31.3.0",
     "oxlint": "^1.97.0",
     "supabase": "^3.6.0",

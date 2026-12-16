@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 2 (core financial engine) COMPLETE 2026-12-16. Next: Phase 3 (receipt workflows).
+**Phase:** 3 (receipt workflows) built and tested locally 2026-12-16; PR open. Next: merge, apply migration `receipts`, then Jeff tries real receipts.
 **Last updated:** 2026-12-16
 
 ## Done
@@ -27,6 +27,13 @@
 - Security advisor (2026-12-16): the new write functions are callable by signed-in users **by design**; each checks the caller's family role first (same as Phase 1's `whoami`). "Leaked password protection" doesn't apply (no passwords; email codes only).
 - No screens yet for the money engine; those come in Phase 3 (receipts/manual entry) and Phase 5 (dashboards).
 - Known gap for Phase 4: late entries into a closed month (see `FINANCIAL_MODEL.md` §12.16).
+
+## Phase 3 progress
+- Migration `receipts` (`supabase/migrations/20261218000000_receipts.sql`): receipts, files, readings, store rules, inbox view, capture/read/confirm/duplicate functions. Rules: `FINANCIAL_MODEL.md` §13.
+- Screens: Home (add receipt + inbox), receipt review with splitting, entry without a receipt, Activity (correct, void, parent approval), Setup (cards, nicknames, friends, store rules, storage use).
+- Tests: 274 database tests, 35 app/API tests, browser run-through. OCR accuracy on generated photos: total right 14 of 18; misses are flagged (`TESTING.md`).
+- Gate still to confirm with real receipts: Jeff or Levi photographs 10 or so real receipts (restaurant, gas, store, a crumpled one) and confirms them.
+- Not in Phase 3: email forwarding (Phase 6), AI reading on Jeff's Mac (Phase 6), dashboards (Phase 5), reconciliation (Phase 4).
 
 ## Deferred blockers
 - Custom SMTP (levisledger@gmail.com app password, D-008): required before Levi or Valerie can sign in.

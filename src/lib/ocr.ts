@@ -1,0 +1,119 @@
+// Tier 1 reading, on the phone or computer (spec §15): PDF text extraction, or free open-source OCR (Tesseract)
+// for photos and scanned PDFs. Images never leave the device for reading. Then tier 2 rules propose fields.
+import type { Worker } from 'tesseract.js'
+import { downloadFile, findRule, rpc, today, type MerchantRule, type ReceiptFile } from './api'
+import { grayToRgba, prepareForOcr, toGray } from './imagePrep'
+import { PARSER_VERSION, parseReceiptText, type ReceiptFields } from './receiptParse'
+
+let worker: Promise<Worker> | null = null
+const MAX_OCR_SIDE = 2400
+
+function ocrWorker(): Promise<Worker> {
+  worker ??= (async () => {
+    const { createWorker } = await import('tesseract.js')
+    const base = new URL('/ocr/', location.href).href
+    const w = await createWorker('eng', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base.replace(/\/$/, ''), gzip: true })
+    await w.setParameters({ tessedit_pageseg_mode: '4' as never, preserve_interword_spaces: '1' })
+    return w
+  })()
+  worker.catch(() => { worker = null })
+  return worker
+}
+
+async function canvasFromBitmap(src: ImageBitmap | HTMLCanvasElement): Promise<HTMLCanvasElement> {
+  const scale = Math.min(1, MAX_OCR_SIDE / Math.max(src.width, src.height))
+  const c = document.createElement('canvas')
+  c.width = Math.round(src.width * scale); c.height = Math.round(src.height * scale)
+  const ctx = c.getContext('2d', { willReadFrequently: true })!
+  ctx.drawImage(src, 0, 0, c.width, c.height)
+  const img = ctx.getImageData(0, 0, c.width, c.height)
+  const prepared = prepareForOcr(toGray(img.data, c.width, c.height), c.width, c.height)
+  ctx.putImageData(new ImageData(grayToRgba(prepared) as Uint8ClampedArray<ArrayBuffer>, c.width, c.height), 0, 0)
+  return c
+}
+
+async function ocrCanvas(c: HTMLCanvasElement): Promise<{ text: string; confidence: number }> {
+  const w = await ocrWorker()
+  const { data } = await w.recognize(c)
+  return { text: data.text, confidence: Math.round(data.confidence) }
+}
+
+/** Rebuild lines from a PDF page's positioned text pieces. */
+function pdfLines(items: { str: string; transform: number[] }[]): string {
+  const rows = new Map<number, { x: number; s: string }[]>()
+  for (const it of items) {
+    if (!it.str.trim()) continue
+    const y = Math.round(it.transform[5] / 3) * 3
+    const row = rows.get(y) ?? []
+    row.push({ x: it.transform[4], s: it.str })
+    rows.set(y, row)
+  }
+  return [...rows.entries()].sort((a, b) => b[0] - a[0])
+    .map(([, r]) => r.sort((a, b) => a.x - b.x).map((p) => p.s).join(' ').replace(/\s{2,}/g, ' ')).join('\n')
+}
+
+async function readPdf(blob: Blob): Promise<{ text: string; confidence: number | null; tier: 'pdf_text' | 'ocr' }> {
+  const pdfjs = await import('pdfjs-dist')
+  pdfjs.GlobalWorkerOptions.workerSrc = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default
+  // PDFs are untrusted input: only their text and page images are used; links and scripts are ignored.
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise
+  let text = ''
+  for (let i = 1; i <= Math.min(doc.numPages, 10); i++) {
+    const page = await doc.getPage(i)
+    const tc = await page.getTextContent()
+    text += pdfLines(tc.items as { str: string; transform: number[] }[]) + '\n'
+  }
+  if (text.replace(/\s/g, '').length >= 20) return { text, confidence: null, tier: 'pdf_text' }
+  // Scanned PDF (a picture inside a PDF): render and OCR.
+  let all = '', conf = 0, n = 0
+  for (let i = 1; i <= Math.min(doc.numPages, 5); i++) {
+    const page = await doc.getPage(i)
+    const vp = page.getViewport({ scale: 2 })
+    const c = document.createElement('canvas')
+    c.width = vp.width; c.height = vp.height
+    await page.render({ canvas: c, canvasContext: c.getContext('2d')!, viewport: vp }).promise
+    const r = await ocrCanvas(await canvasFromBitmap(c))
+    all += r.text + '\n'; conf += r.confidence; n++
+  }
+  return { text: all, confidence: n ? Math.round(conf / n) : null, tier: 'ocr' }
+}
+
+/** Apply tier 2 merchant rules: a known store gets its tidy name. (Category is applied on the review screen.) */
+export function applyRules(f: ReceiptFields, rules: MerchantRule[]): ReceiptFields {
+  const r = findRule(rules, f.merchant)
+  return r ? { ...f, merchant: r.display_name } : f
+}
+
+/**
+ * Read one receipt end to end: claim it, read every file, apply rules, store the result.
+ * Returns the new status, or null if another device is already reading it.
+ */
+export async function readReceipt(receiptId: string, files: ReceiptFile[], rules: MerchantRule[], force = false): Promise<string | null> {
+  if (!force && !(await rpc.claim(receiptId))) return null
+  try {
+    let text = '', confSum = 0, confN = 0
+    let tier: 'ocr' | 'pdf_text' = 'ocr'
+    for (const f of files) {
+      const blob = await downloadFile(f.storage_path)
+      if (f.mime === 'application/pdf') {
+        const r = await readPdf(blob)
+        text += r.text + '\n'; tier = r.tier
+        if (r.confidence != null) { confSum += r.confidence; confN++ }
+      } else {
+        const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' })
+        const r = await ocrCanvas(await canvasFromBitmap(bmp))
+        bmp.close()
+        text += r.text + '\n'; confSum += r.confidence; confN++
+      }
+    }
+    if (text.replace(/\s/g, '').length < 5) throw new Error('No text could be read. Try a sharper, well-lit photo, or enter it by hand.')
+    const fields = applyRules(parseReceiptText(text, today()), rules)
+    const engine = `${tier === 'pdf_text' ? 'pdf.js' : 'tesseract.js 7'} + ${PARSER_VERSION}`
+    const res = await rpc.saveExtraction(receiptId, tier, engine, text.slice(0, 30000), confN ? Math.round(confSum / confN) : null, fields)
+    return res.status
+  } catch (e) {
+    const msg = (e as Error).message || 'could not be read'
+    try { await rpc.fail(receiptId, msg) } catch { /* already finished elsewhere */ }
+    return 'failed'
+  }
+}

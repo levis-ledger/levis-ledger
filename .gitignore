@@ -8,3 +8,4 @@ dist/
 backups/
 supabase/.temp/
 !.env.production
+public/ocr/
