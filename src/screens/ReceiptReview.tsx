@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { fileUrl, loadReceipt, rpc, type Duplicate, type InboxRow, type ReceiptFile, type Refs } from '../lib/api'
 import { formatCents } from '../lib/money'
 import { readReceipt } from '../lib/ocr'
+import { supabase } from '../lib/supabase'
 import { ExpenseForm } from './ExpenseForm'
 
 export const STATE_LABEL: Record<string, string> = {
@@ -45,7 +46,6 @@ export function ReceiptReview({ id, refs, isParent, onDone, onChanged }: {
   }
 
   async function loadText() {
-    const { supabase } = await import('../lib/supabase')
     const r = await supabase.from('receipt_extractions').select('raw_text').eq('receipt_id', id).order('id', { ascending: false }).limit(1)
     setRawText(r.data?.[0]?.raw_text ?? '(no text)'); setShowText(true)
   }

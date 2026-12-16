@@ -40,4 +40,26 @@ Still to verify by hand in Phase 1 acceptance: sign-in on a real iPhone Home Scr
 | Budget | Weekly on first/last/final-week/future/past days, 75/90/100% warnings, over-budget purchase check, partial month, pending items, fronted friend money, deficit and $0 allowance, month-end choices and limits, carryforward and deficit carry, optional cash balance |
 | Approvals / security | Parent approval and batch approval, rejection, re-approval after edit, Levi cannot approve or change coverage, parents cannot change Levi's budget, rate, funds or month end, outsiders see and post nothing, no direct table writes, history cannot be edited or deleted even by the administrator, corrections audited |
 
-Reconciliation and settlement tests (§30 "Reconciliation") arrive with Phase 4; receipt tests with Phase 3.
+Reconciliation and settlement tests (§30 "Reconciliation") arrive with Phase 4.
+
+## Phase 3 gate coverage (spec §29, §30 "Receipt")
+| Area | Where |
+|---|---|
+| Capture, private storage, interrupted upload, wrong owner/path, outsiders | `supabase/tests/003_receipts.test.sql`, `tests/receipts.test.ts` (real Storage API) |
+| Exact duplicates (same file), heuristic duplicates (receipt and expense), not-a-duplicate, set aside/restore, attach to an existing expense | db |
+| Reading lease, bounded retry, failed readings stay visible, manual retry | db |
+| Arithmetic checks, missing fields, fractional cents refused, readings kept unchanged | db + `src/lib/receiptParse.test.ts` |
+| Confirming: spec §16 restaurant example with tip added, all-or-nothing, double-submit, approval, correction follows the receipt, rejection shown | db + API |
+| App split arithmetic identical to the database | `src/lib/money.test.ts`, `tests/receipts.test.ts` |
+| Rules on realistic receipt text (Walmart, Target discount, restaurant, signed slip with tip, gas, OCR mistakes) | `src/lib/receiptParse.test.ts` |
+| OCR accuracy on photos | `scripts/ocr-eval.mjs` (manual; see below) |
+
+**OCR evaluation (2026-12-16).** 18 generated receipt images (6 receipts × clean scan, phone photo, faded thermal print in poor light), read with the app's own clean-up, OCR and rules (`python3 scripts/make-receipt-images.py OUT a.txt b.txt…`, then `node scripts/ocr-eval.mjs OUT TRUTH_DIR`):
+- Total right: 14 of 18. All 6 scans and all 6 phone photos; 2 of 6 faded prints.
+- Fields right (store, date, subtotal, tax, tip, total, card): 101 of 126.
+- Wrong with no warning: 1 of 18 (a date misread as another valid date; the photo is shown beside it for review).
+- Every faded print that failed was flagged (missing total), not guessed.
+These are generated images; real crumpled thermal receipts will be harder. Real receipt photos are the next accuracy check.
+
+**Browser run-through** (Playwright against the local stack, iPhone-size screen): setup cards and a friend; upload three photos, read on the device in about 3 seconds; confirm Walmart (card matched from its last 4 digits), Five Guys split by item, Olive Garden with an $18 tip split equally; same photo again refused as a duplicate; gas expense typed in, its receipt photographed later, flagged and attached; a PDF receipt read from its text; Jeff approves three selected expenses.
+

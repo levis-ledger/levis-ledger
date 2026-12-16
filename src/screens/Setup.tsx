@@ -50,17 +50,17 @@ export function Setup({ refs, onChanged }: { refs: Refs; onChanged: () => void }
         </label>
         {!existing && <>
           <label>Type<select value={kind} onChange={(e) => setKind(e.target.value)}>{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-          <label>Name<input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60} placeholder="Parents Visa" /></label>
+          <label>Card or account name<input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60} placeholder="Parents Visa" /></label>
           {kind !== 'levi_cash' && <label>Last 4 digits (optional, helps match receipts)<input inputMode="numeric" value={last4} onChange={(e) => setLast4(e.target.value)} maxLength={4} /></label>}
         </>}
-        <button type="submit">Add</button>
+        <button type="submit">Add card or cash</button>
       </form>
 
       <h3>Friends</h3>
       <p className="hint">First name or nickname only. No contact details are stored.</p>
       <ul>{refs.friends.map((f) => <li key={f.id}>{f.name}</li>)}</ul>
       <form onSubmit={(e) => { e.preventDefault(); void run(async () => { await rpc.addFriend(friend); setFriend('') }, 'Friend added.') }}>
-        <label>Name<input value={friend} onChange={(e) => setFriend(e.target.value)} maxLength={60} /></label>
+        <label>Friend's name<input value={friend} onChange={(e) => setFriend(e.target.value)} maxLength={60} /></label>
         <button type="submit" disabled={!friend.trim()}>Add friend</button>
       </form>
 

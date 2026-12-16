@@ -27,6 +27,8 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
+        // The OCR engine (about 7 MB) is not precached; the browser caches it on first use.
+        globIgnores: ['ocr/**'],
         // Never cache API or auth responses; only the app shell.
         navigateFallbackDenylist: [/^\/auth/, /^\/rest/, /^\/storage/],
         runtimeCaching: [],

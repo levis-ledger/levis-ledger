@@ -65,6 +65,11 @@ Supabase pauses free projects after 7 days without activity. Mitigation:
 - Warnings at 70, 85 and 95 percent.
 - Older originals move to Google Drive (levisledger@gmail.com). Full design is in `BACKUP_AND_RECOVERY.md` §3 (decision D-006).
 
+## 5a. Receipt reading as built (Phase 3)
+- Tier 1 runs in the browser: the photo is cleaned up (lighting flattened, contrast stretched; `src/lib/imagePrep.ts`), then read by Tesseract (`public/ocr/`, copied from npm at build time, about 7 MB downloaded once per device). Text PDFs are read with pdf.js; scanned PDFs are rendered and OCR'd.
+- Tier 2 rules: `src/lib/receiptParse.ts` (pure, unit-tested) plus store rules in `merchant_rules`.
+- Reading happens while the app is open, one receipt at a time, with a 10-minute claim so two devices don't read the same receipt. Results go to `save_extraction`, which re-checks the arithmetic in Postgres.
+
 ## 6. Development and testing environment
 
 | Where | What is available | Use |
