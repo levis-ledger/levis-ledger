@@ -1,0 +1,15 @@
+FIVE GUYS BURGERS AND FRIES
+Store 0842
+12/13/2026 13:05
+Order #127
+Little Cheeseburger 8.19
+Regular Fries 5.29
+Regular Drink 3.29
+Sub Total 16.77
+Sales Tax 1.26
+Total 18.03
+Tip 3.00
+Total 21.03
+VISA XXXXXXXXXXXX1188
+Contactless
+Auth: 044512
