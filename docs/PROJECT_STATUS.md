@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 1 (foundation) in progress. Phase 0 complete and approved 2026-12-16.
+**Phase:** 1 (foundation) COMPLETE 2026-12-16. Next: Phase 2 (core financial engine).
 **Last updated:** 2026-12-16
 
 ## Done
@@ -15,7 +15,10 @@
 - Supabase security advisor (2026-12-16): `whoami` and `renew_parental_access` are callable by signed-in users **by design** (each checks the caller's role itself). `rls_auto_enable` is Supabase's own event-trigger helper (it auto-enables RLS on new tables). It cannot be called through the API, so it is accepted.
 - Done 2026-12-16 by Jeff: Supabase sign-ups off, OTP expiry 600 s. Vercel Hobby project created: **https://levis-ledger.vercel.app** (deploys from `main`).
 - Done 2026-12-16: Gmail SMTP working (codes from levisledger@gmail.com). Jeff and Valerie are parent members. Codes are 8 digits (Supabase default); the app accepts 6–8.
-- Next: Jeff's real-iPhone sign-in test and Home Screen check. Levi onboarding needs his email.
+- Phase 1 gate passed 2026-12-16: Jeff signed in on a real iPhone from the Home Screen app with an emailed code. All 42 automated access-control tests pass in CI.
+- Fixes during acceptance: Supabase sends 8-digit codes (app accepts 6–8, PR #2). The Home Screen app now updates itself on reopen (PR #3).
+- Still to observe (not blocking): Mac Safari sign-in, and the iPhone staying signed in after several days closed.
+- Levi's login: created when Jeff provides Levi's email (dashboard Add user, Auto Confirm, then Claude adds the member row).
 
 ## Deferred blockers
 - Custom SMTP (levisledger@gmail.com app password, D-008): required before Levi or Valerie can sign in.
