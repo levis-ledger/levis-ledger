@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 2 (core financial engine) built and tested 2026-12-16. Next: Phase 3 (receipt workflows).
+**Phase:** 2 (core financial engine) COMPLETE 2026-12-16. Next: Phase 3 (receipt workflows).
 **Last updated:** 2026-12-16
 
 ## Done
@@ -23,6 +23,8 @@
 ## Phase 2 progress
 - Migration `money_engine` (`supabase/migrations/20261217000000_money_engine.sql`): all money rules in Postgres, read-only tables plus checked functions. Rules: `FINANCIAL_MODEL.md` (§12 = details chosen in Phase 2, D-009, awaiting Jeff's skim).
 - Gate: 153 deterministic accounting tests pass locally and in CI (182 database tests total). Coverage: `TESTING.md`.
+- PR #5 merged 2026-12-16 (Jeff approved). Migration `money_engine` applied to `gvtvitcckqupzvgztjua` (ref verified first). Post-check: 21 public tables, all with RLS; 9 categories; 33% rate; no transactions.
+- Security advisor (2026-12-16): the new write functions are callable by signed-in users **by design**; each checks the caller's family role first (same as Phase 1's `whoami`). "Leaked password protection" doesn't apply (no passwords; email codes only).
 - No screens yet for the money engine; those come in Phase 3 (receipts/manual entry) and Phase 5 (dashboards).
 - Known gap for Phase 4: late entries into a closed month (see `FINANCIAL_MODEL.md` §12.16).
 
