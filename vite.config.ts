@@ -22,7 +22,11 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
       },
+      injectRegister: false,
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         // Never cache API or auth responses; only the app shell.
         navigateFallbackDenylist: [/^\/auth/, /^\/rest/, /^\/storage/],
         runtimeCaching: [],
