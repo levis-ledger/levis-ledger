@@ -14,8 +14,8 @@ All financial rules are enforced by Postgres functions, constraints and row-leve
 ## D-002 (2026-12-16): Repository
 Private repository `levis-ledger/levis-ledger`, under a GitHub account separate from Jeff's personal repositories.
 
-## D-001 (NEEDS JEFF, 2026-12-16): Which Supabase project
-**Conflict.** Spec §2 and §34 name project ref `znuzneesadxlzxtbyroo` ("verify only" that ref). In the project thread, Jeff pointed to `gvtvitcckqupzvgztjua` as "the one I can access easily".
-- `znuzneesadxlzxtbyroo`: named in the spec, in East US, owned by Levi's own Supabase account. Claude's Supabase connection cannot currently reach it.
-- `gvtvitcckqupzvgztjua`: "levis-ledger" in org "levis_ledger", in West US. Reachable and verified empty and healthy (read-only, 2026-12-16).
-No remote change is made to either project until Jeff confirms. Whichever is chosen, this entry and spec §2 values are treated as amended by this log. The spec file itself is kept verbatim.
+## D-001 (APPROVED by Jeff, 2026-12-16): Supabase project is `gvtvitcckqupzvgztjua`
+**Amends spec §2 and §34.** Production project: "levis-ledger", ref `gvtvitcckqupzvgztjua`, URL `https://gvtvitcckqupzvgztjua.supabase.co`, org "levis_ledger", West US (us-west-2), free plan. Verify this exact ref before every remote operation.
+- The spec's publishable key belongs to the other project and must **not** be used. This project's own publishable key is used instead.
+- `znuzneesadxlzxtbyroo` (named in the spec, owned by Levi's Supabase account) is **not used** by this app and must not be modified.
+- Ownership: the project can be transferred to Levi's account later with Supabase project transfer (relevant at the age-18 transition).

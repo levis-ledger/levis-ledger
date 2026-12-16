@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 0 (architecture and environment). Assessment complete; awaiting Jeff's decisions.
+**Phase:** 0 (architecture and environment). Assessment complete. D-001 approved (Supabase `gvtvitcckqupzvgztjua`). Awaiting architecture approval.
 **Last updated:** 2026-12-16
 
 ## Done
@@ -10,9 +10,8 @@
 - Dev environment inspected. Supabase project `gvtvitcckqupzvgztjua` verified read-only (empty, healthy, free plan).
 
 ## Blocking Phase 1
-1. D-001: confirm which Supabase project (see `DECISIONS.md`).
-2. Approve the architecture (D-003 to D-005) and the financial model.
-3. levisledger@gmail.com: turn on 2-Step Verification and create a Gmail app password. Jeff enters it into Supabase Auth SMTP settings himself (never in chat).
+1. Approve the architecture (D-003 to D-005) and the financial model.
+2. levisledger@gmail.com: turn on 2-Step Verification and create a Gmail app password. Jeff enters it into Supabase Auth SMTP settings himself (never in chat).
 
 ## Not needed until later
 - Vercel Hobby account (Phase 1 end or Phase 5): sign up with the levis-ledger GitHub account.
