@@ -2,6 +2,9 @@
 
 Newest first.
 
+## D-009 (2026-12-16, for Jeff's review): Phase 2 detailed money rules
+The financial engine settles the details the spec left open (corrections, refunds, who approves, month-end, deficits, partial month, savings counting). They are listed in plain language in `FINANCIAL_MODEL.md` §12. Most important: a parent entering an expense approves it, a deficit always carries into next month, and investments don't count toward the 33% until the family decides at onboarding. Any rule can be changed later.
+
 2026-12-16: Jeff approved the full Phase 0 plan and the financial model as proposed ("OK with the rest of the plan").
 
 ## D-008 (2026-12-16): Gmail SMTP deferred
