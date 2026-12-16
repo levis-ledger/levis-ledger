@@ -10,7 +10,7 @@ Jeff chose to skip the levisledger@gmail.com 2-Step Verification / app password 
 "Proposed" items need Jeff's approval before they are treated as final.
 
 ## D-007 (APPROVED by Jeff, 2026-12-16): Login stays light for Levi and Valerie
-- No passwords and no authenticator apps for family members. Sign-in is an emailed 6-digit code (Supabase Auth email OTP), invite-only.
+- No passwords and no authenticator apps for family members. Sign-in is an emailed 8-digit code (Supabase Auth email OTP), invite-only.
 - After one sign-in, a device stays signed in (Supabase refresh sessions don't expire by default). A new code is needed only after signing out, on a new device, if a parent or Jeff revokes the session, or at the age-18 transition.
 - On iPhone the app is added to the Home Screen. Home Screen web apps keep their sign-in, unlike plain Safari tabs, which can lose stored data after about 7 days unused. Re-verify on a real iPhone in Phase 1.
 - The only 2-Step Verification in the whole system is a one-time setup on levisledger@gmail.com by Jeff, so that Gmail can send the codes. Levi and Valerie never see it.

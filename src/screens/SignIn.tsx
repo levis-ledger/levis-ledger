@@ -18,13 +18,13 @@ export function SignIn() {
     const { error } = await supabase.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: false } })
     setBusy(false)
     if (error) return setMessage('We could not send a code. Check the address, or ask Jeff to confirm you have been invited.')
-    setEmail(clean); setStep('code'); setMessage(`We sent a 6-digit code to ${clean}. It expires in 10 minutes.`)
+    setEmail(clean); setStep('code'); setMessage(`We sent a sign-in code to ${clean}. It expires in 10 minutes.`)
   }
 
   async function verify(e: React.FormEvent) {
     e.preventDefault()
     const clean = normaliseCode(code)
-    if (!clean) return setMessage('The code is 6 digits.')
+    if (!clean) return setMessage('Enter the code from the email (6 to 8 digits).')
     setBusy(true); setMessage(null)
     const { error } = await supabase.auth.verifyOtp({ email, token: clean, type: 'email' })
     setBusy(false)
@@ -43,8 +43,8 @@ export function SignIn() {
         </form>
       ) : (
         <form onSubmit={verify}>
-          <label htmlFor="code">6-digit code</label>
-          <input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={code}
+          <label htmlFor="code">Code from your email</label>
+          <input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={code}
                  onChange={(e) => setCode(e.target.value)} required />
           <button type="submit" disabled={busy}>{busy ? 'Checking…' : 'Sign in'}</button>
           <button type="button" className="link" onClick={() => { setStep('email'); setCode(''); setMessage(null) }}>

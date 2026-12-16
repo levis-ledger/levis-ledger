@@ -5,5 +5,5 @@ export function normaliseEmail(input: string): string | null {
 
 export function normaliseCode(input: string): string | null {
   const c = input.replace(/\s+/g, '')
-  return /^\d{6}$/.test(c) ? c : null
+  return /^\d{6,8}$/.test(c) ? c : null
 }

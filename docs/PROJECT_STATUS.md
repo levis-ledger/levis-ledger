@@ -14,7 +14,8 @@
 - PR #1 merged 2026-12-16. Migration `foundation` applied to `gvtvitcckqupzvgztjua` (ref verified first). Post-check: every public table has RLS, the receipts bucket is private, there are 2 storage policies, and 1 settings row exists.
 - Supabase security advisor (2026-12-16): `whoami` and `renew_parental_access` are callable by signed-in users **by design** (each checks the caller's role itself). `rls_auto_enable` is Supabase's own event-trigger helper (it auto-enables RLS on new tables). It cannot be called through the API, so it is accepted.
 - Done 2026-12-16 by Jeff: Supabase sign-ups off, OTP expiry 600 s. Vercel Hobby project created: **https://levis-ledger.vercel.app** (deploys from `main`).
-- Next: Jeff changes the Magic Link email template to show the 6-digit code, sets Site URL, and creates his own auth user. Then: add Jeff as the first member, test sign-in on a real iPhone, and set the Supabase Site URL to the Vercel address.
+- Done 2026-12-16: Gmail SMTP working (codes from levisledger@gmail.com). Jeff and Valerie are parent members. Codes are 8 digits (Supabase default); the app accepts 6–8.
+- Next: Jeff's real-iPhone sign-in test and Home Screen check. Levi onboarding needs his email.
 
 ## Deferred blockers
 - Custom SMTP (levisledger@gmail.com app password, D-008): required before Levi or Valerie can sign in.
