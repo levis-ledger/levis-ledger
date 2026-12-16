@@ -1,10 +1,17 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { receiptIssues } from './receiptChecks'
 import { findDates, parseReceiptText } from './receiptParse'
 
-const fx = (n: string) => readFileSync(join(__dirname, 'fixtures', n), 'utf8')
+import gas from './fixtures/gas.txt?raw'
+import ocrMessy from './fixtures/ocr_messy.txt?raw'
+import restaurant from './fixtures/restaurant.txt?raw'
+import restaurantSigned from './fixtures/restaurant_signed.txt?raw'
+import targetDiscount from './fixtures/target_discount.txt?raw'
+import walmart from './fixtures/walmart.txt?raw'
+
+const FX: Record<string, string> = { 'gas.txt': gas, 'ocr_messy.txt': ocrMessy, 'restaurant.txt': restaurant,
+  'restaurant_signed.txt': restaurantSigned, 'target_discount.txt': targetDiscount, 'walmart.txt': walmart }
+const fx = (n: string) => FX[n]
 const TODAY = '2026-12-16'
 
 describe('receipt text rules (tier 2)', () => {

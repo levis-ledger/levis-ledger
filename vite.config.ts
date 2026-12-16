@@ -36,5 +36,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
+    fileParallelism: false,   // API tests share one local database (and its single Levi account)
   },
 })

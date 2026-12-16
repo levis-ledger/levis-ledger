@@ -1,18 +1,30 @@
 import type { Session } from '@supabase/supabase-js'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { loadRefs, rpc, type Refs } from './lib/api'
 import { applyTheme, loadTheme, saveTheme, type Theme } from './lib/theme'
 import { configError, supabase } from './lib/supabase'
+import { Activity } from './screens/Activity'
+import { ExpenseForm } from './screens/ExpenseForm'
+import { Home } from './screens/Home'
+import { ReceiptReview } from './screens/ReceiptReview'
+import { Setup } from './screens/Setup'
 import { SignIn } from './screens/SignIn'
 
 type Me = { role: 'levi' | 'parent'; display_name: string; parental_access_active: boolean }
 const TABS = ['Home', 'Activity', 'Add', 'Savings', 'Reconciliation'] as const
 type Tab = (typeof TABS)[number]
+type View = { kind: 'tab' } | { kind: 'receipt'; id: string } | { kind: 'manual' } | { kind: 'setup' }
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => loadTheme())
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [me, setMe] = useState<Me | null | undefined>(undefined)
   const [tab, setTab] = useState<Tab>('Home')
+  const [view, setView] = useState<View>({ kind: 'tab' })
+  const [refs, setRefs] = useState<Refs | null>(null)
+  const [tick, setTick] = useState(0)
+  const [flash, setFlash] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => { applyTheme(theme); saveTheme(theme) }, [theme])
 
@@ -26,6 +38,14 @@ export default function App() {
     if (!session) { setMe(undefined); return }
     supabase.rpc('whoami').then(({ data, error }) => setMe(error || !data?.length ? null : (data[0] as Me)))
   }, [session])
+
+  const reloadRefs = useCallback(() => {
+    loadRefs().then((r) => { setRefs(r); setLoadError(null) }).catch((e) => setLoadError((e as Error).message))
+  }, [])
+  useEffect(() => { if (me) reloadRefs() }, [me, reloadRefs])
+
+  const changed = useCallback(() => { setTick((t) => t + 1); reloadRefs() }, [reloadRefs])
+  const back = useCallback((msg?: string) => { setView({ kind: 'tab' }); setFlash(msg ?? null); setTick((t) => t + 1) }, [])
 
   const toggle = (
     <button className="theme-toggle" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
@@ -46,22 +66,50 @@ export default function App() {
       </main>
     )
   }
+  const isParent = me.role === 'parent'
+
+  let body: React.ReactNode
+  if (loadError) body = <p role="alert" className="error">{loadError}</p>
+  else if (!refs) body = <p>Loading…</p>
+  else if (view.kind === 'receipt') {
+    body = <ReceiptReview key={view.id} id={view.id} refs={refs} isParent={isParent} onDone={back} onChanged={changed} />
+  } else if (view.kind === 'manual') {
+    body = (
+      <section>
+        <button className="link back" onClick={() => back()}>← Back</button>
+        <h2>Expense without a receipt</h2>
+        <ExpenseForm refs={refs} isParent={isParent} start={{}} submitLabel="Save expense"
+          onSubmit={async (e) => { await rpc.postExpense(e); changed(); back('Expense saved.') }} />
+      </section>
+    )
+  } else if (view.kind === 'setup') {
+    body = <><button className="link back" onClick={() => back()}>← Back</button><h2>Setup</h2><Setup refs={refs} onChanged={changed} /></>
+  } else if (tab === 'Home' || tab === 'Add') {
+    body = <Home refs={refs} tick={tick} refresh={changed} onOpen={(id) => setView({ kind: 'receipt', id })} onManual={() => setView({ kind: 'manual' })} />
+  } else if (tab === 'Activity') {
+    body = <Activity refs={refs} isParent={isParent} onChanged={changed} onOpenReceipt={(id) => setView({ kind: 'receipt', id })} />
+  } else {
+    body = <p className="placeholder">This section arrives in a later phase.</p>
+  }
 
   return (
     <div className="shell">
       <header>
         <h1>Levi's Ledger</h1>
-        <span className="who">{me.display_name} · {me.role === 'levi' ? 'Levi' : 'Parent'}</span>
+        <span className="who">{me.display_name} · {isParent ? 'Parent' : 'Levi'}</span>
+        <button className="link" onClick={() => setView({ kind: 'setup' })}>Setup</button>
         {toggle}
         <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
       </header>
       <main id="content" tabIndex={-1}>
-        <h2>{tab}</h2>
-        <p className="placeholder">This section arrives in a later phase.</p>
+        {view.kind === 'tab' && <h2>{tab}</h2>}
+        {flash && view.kind === 'tab' && <p role="status" className="ok">{flash}</p>}
+        {body}
       </main>
       <nav aria-label="Main">
         {TABS.map((t) => (
-          <button key={t} aria-current={t === tab ? 'page' : undefined} onClick={() => setTab(t)}>{t}</button>
+          <button key={t} aria-current={view.kind === 'tab' && t === tab ? 'page' : undefined}
+                  onClick={() => { setTab(t); setView({ kind: 'tab' }); setFlash(null) }}>{t}</button>
         ))}
       </nav>
     </div>
