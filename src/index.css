@@ -1,0 +1,34 @@
+:root {
+  --bg: #ffffff; --fg: #111827; --muted: #4b5563; --card: #f3f4f6; --accent: #166534; --accent-fg: #ffffff; --border: #d1d5db;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 17px; line-height: 1.45;
+  color: var(--fg); background: var(--bg);
+}
+:root[data-theme="dark"] {
+  --bg: #0b0f14; --fg: #f3f4f6; --muted: #9ca3af; --card: #1f2937; --accent: #4ade80; --accent-fg: #052e16; --border: #374151;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); }
+button, input { font: inherit; min-height: 44px; border-radius: 10px; }
+input { width: 100%; padding: 0 12px; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+button { padding: 0 16px; border: 0; background: var(--accent); color: var(--accent-fg); font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .6; }
+button.link, .theme-toggle { background: transparent; color: var(--fg); text-decoration: underline; font-weight: 500; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.center, .signin { max-width: 420px; margin: 0 auto; padding: 48px 20px; }
+.signin form { display: grid; gap: 12px; }
+.message { color: var(--muted); }
+.theme-toggle { position: absolute; top: env(safe-area-inset-top, 8px); right: 8px; }
+.shell { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
+.shell header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: calc(env(safe-area-inset-top) + 8px) 16px 8px; border-bottom: 1px solid var(--border); }
+.shell header h1 { font-size: 1.2rem; margin: 0; flex: 1; }
+.shell header .theme-toggle { position: static; }
+.who { color: var(--muted); }
+.shell main { padding: 16px; }
+.placeholder { color: var(--muted); }
+nav { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); background: var(--bg); position: sticky; bottom: 0; }
+nav button { background: transparent; color: var(--muted); border-radius: 0; font-size: .8rem; padding: 0 2px; min-height: 56px; }
+nav button[aria-current="page"] { color: var(--fg); font-weight: 700; box-shadow: inset 0 3px 0 var(--accent); }
+.shell header h1 { white-space: nowrap; flex: 1 1 100%; }
+.shell header .who { flex: 1; }
+.shell header button { min-height: 40px; padding: 0 6px; font-size: .9rem; }
+nav button { font-size: .72rem; }
