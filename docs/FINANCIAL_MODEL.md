@@ -103,7 +103,7 @@ A reconciliation period selects approved, unsettled obligations. A settlement pa
 3. Levi's age-18 transition date.
 4. December opening amounts: discretionary budget, outstanding family and friend balances, existing funds and goals, optional account balances.
 
-## 12. Implementation rules chosen in Phase 2 (D-009, flagged for Jeff's review)
+## 12. Implementation rules chosen in Phase 2 (D-009, approved by Jeff 2026-12-17)
 The spec left these details open. Each was settled conservatively; any of them can be changed later.
 
 1. **Corrections.** A record is never edited. A correction voids the original and posts a replacement that links back to it, with a required reason. An edit to an approved expense goes back to *pending*.

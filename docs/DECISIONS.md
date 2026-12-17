@@ -21,7 +21,9 @@ Newest first.
 ## D-010 (2026-12-17, for Jeff's review): Phase 4 reconciliation rules
 Details in `FINANCIAL_MODEL.md` §14. Most important: a settlement settles each obligation exactly once and is never edited; later corrections flow into the next settlement as reversals; any change clears both confirmations; a settlement can't be confirmed while items wait for approval or a pay deduction is unapplied; **Levi can no longer void a parent-approved obligation on his own** (he corrects it and a parent re-approves); late receipts in a closed month count in the current month. Any rule can be changed later.
 
-## D-009 (2026-12-16, for Jeff's review): Phase 2 detailed money rules
+2026-12-17: Jeff approved all D-009 rules ("all fine").
+
+## D-009 (2026-12-16, approved by Jeff 2026-12-17): Phase 2 detailed money rules
 The financial engine settles the details the spec left open (corrections, refunds, who approves, month-end, deficits, partial month, savings counting). They are listed in plain language in `FINANCIAL_MODEL.md` §12. Most important: a parent entering an expense approves it, a deficit always carries into next month, and investments don't count toward the 33% until the family decides at onboarding. Any rule can be changed later.
 
 2026-12-16: Jeff approved the full Phase 0 plan and the financial model as proposed ("OK with the rest of the plan").

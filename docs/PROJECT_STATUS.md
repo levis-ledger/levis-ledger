@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 6 (email intake, notifications, monitoring, backups) built and tested locally 2026-12-17, PR open, awaiting Jeff's go-ahead to apply. Phase 5 live; family acceptance of the Phase 5 gate pending. Phase 4 is live. Real-receipt check (Phase 3) deferred: Levi will try real receipts himself.
+**Phase:** 6 (email intake, notifications, monitoring, backups) live on the server 2026-12-17; waiting on Jeff's Google Apps Script setup (`OPERATIONS.md` §3) and turning on notifications per phone. Phase 5 live; family acceptance of the Phase 5 gate pending. Phase 4 is live. Real-receipt check (Phase 3) deferred: Levi will try real receipts himself.
 **Last updated:** 2026-12-17
 
 ## Done
@@ -21,7 +21,7 @@
 - Levi's login: created when Jeff provides Levi's email (dashboard Add user, Auto Confirm, then Claude adds the member row).
 
 ## Phase 2 progress
-- Migration `money_engine` (`supabase/migrations/20261217000000_money_engine.sql`): all money rules in Postgres, read-only tables plus checked functions. Rules: `FINANCIAL_MODEL.md` (§12 = details chosen in Phase 2, D-009, awaiting Jeff's skim).
+- Migration `money_engine` (`supabase/migrations/20261217000000_money_engine.sql`): all money rules in Postgres, read-only tables plus checked functions. Rules: `FINANCIAL_MODEL.md` (§12 = details chosen in Phase 2, D-009, approved by Jeff 2026-12-17).
 - Gate: 153 deterministic accounting tests pass locally and in CI (182 database tests total). Coverage: `TESTING.md`.
 - PR #5 merged 2026-12-16 (Jeff approved). Migration `money_engine` applied to `gvtvitcckqupzvgztjua` (ref verified first). Post-check: 21 public tables, all with RLS; 9 categories; 33% rate; no transactions.
 - Security advisor (2026-12-16): the new write functions are callable by signed-in users **by design**; each checks the caller's family role first (same as Phase 1's `whoami`). "Leaked password protection" doesn't apply (no passwords; email codes only).
@@ -55,7 +55,10 @@
 - Edge Functions `ops` (Apps Script door) and `push` (Web Push); Apps Script `apps-script/Code.js`; restore script `scripts/restore-test.mjs`. How it runs and how to set it up: `OPERATIONS.md`. Backups and recovery: `BACKUP_AND_RECOVERY.md`.
 - Screens: Notifications (header), Setup › Notifications and System health (connection key for parents).
 - Tests: 463 database tests, 76 app/API tests, including simulated failures and a full restore (`TESTING.md`).
-- To go live: apply the migration, deploy the two functions, set `ops.config functions_url` (Claude); create the key and set up the Apps Script in levisledger@gmail.com (Jeff, `OPERATIONS.md` §3); turn on notifications on each phone.
+- PR #12 merged 2026-12-17 (Jeff approved). Migration `operations` applied to `gvtvitcckqupzvgztjua` (ref verified first). Post-check: the 39 operations functions are byte-identical to the tested copy, 4 scheduled jobs exist, every public table has RLS, and only the cron key exists so far.
+- Edge Functions `ops` and `push` deployed (JWT check off; each checks its own callers). `functions_url` set; health alerts go to Jeff. Smoke test from the database: no key or a wrong key gets "not allowed" (401); the real cron key gets 200.
+- Security advisor: the new app functions (notifications, reminders, system health, connection key) are callable by signed-in users **by design**, each checking the caller's role. The server-only `ops_*` functions are not callable from the app.
+- Still to do (Jeff): create the connection key in the app and set up the Apps Script in levisledger@gmail.com (`OPERATIONS.md` §3); turn on notifications on each phone.
 - Gate still to confirm live: a real forwarded receipt arrives, a real push reaches an iPhone, the first weekly backup lands in Drive.
 - Not in Phase 6: the optional Mac AI worker (D-005, D-012), removing archived originals from Supabase (D-006, off).
 
