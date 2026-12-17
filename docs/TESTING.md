@@ -40,7 +40,7 @@ Still to verify by hand in Phase 1 acceptance: sign-in on a real iPhone Home Scr
 | Budget | Weekly on first/last/final-week/future/past days, 75/90/100% warnings, over-budget purchase check, partial month, pending items, fronted friend money, deficit and $0 allowance, month-end choices and limits, carryforward and deficit carry, optional cash balance |
 | Approvals / security | Parent approval and batch approval, rejection, re-approval after edit, Levi cannot approve or change coverage, parents cannot change Levi's budget, rate, funds or month end, outsiders see and post nothing, no direct table writes, history cannot be edited or deleted even by the administrator, corrections audited |
 
-Reconciliation and settlement tests (§30 "Reconciliation") arrive with Phase 4.
+Reconciliation and settlement tests (§30 "Reconciliation"): see Phase 4 below.
 
 ## Phase 3 gate coverage (spec §29, §30 "Receipt")
 | Area | Where |
@@ -63,3 +63,19 @@ These are generated images; real crumpled thermal receipts will be harder. Real 
 
 **Browser run-through** (Playwright against the local stack, iPhone-size screen): setup cards and a friend; upload three photos, read on the device in about 3 seconds; confirm Walmart (card matched from its last 4 digits), Five Guys split by item, Olive Garden with an $18 tip split equally; same photo again refused as a duplicate; gas expense typed in, its receipt photographed later, flagged and attached; a PDF receipt read from its text; Jeff approves three selected expenses.
 
+
+## Phase 4 gate coverage (spec §29, §30 "Reconciliation"): `supabase/tests/004_reconciliation.test.sql`, 89 checks
+| Area | Covered |
+|---|---|
+| Gross/net | Spec §18 $186.42 vs $74.85 = $111.57; gross stored on completion; pending and rejected shown, never settled |
+| Partial and carryforward | $100 pay deduction against $120 owed, $20 carried and settled next time; full payment leaves nothing carried |
+| Employment deduction | Exact amount, applied once, unapplied deduction blocks confirmation, not usable when parents owe Levi, pay record locked once applied, income stays $600 |
+| Dual confirmation | Levi + one parent; both parents alone not enough; a change clears confirmations; stale confirmation refused; outsiders refused |
+| No reuse / no double count | Unique settled-obligation key (even for the administrator), completed settlement can't be edited or deleted, balances after two settlements are exactly zero |
+| Historic adjustments | Correction of a settled $186.42 to $150: reversal + replacement net to exactly -$36.42; refund after settlement; completed period marked "corrected later", not rewritten |
+| Rejected/reassigned | Rejected item excluded; Levi can't void a parent-approved obligation; his correction waits for approval |
+| Missing receipts and statement | Parent-card list with receipt status; parent-only checks; tip difference; missing charge added once and matched to a later receipt (no duplicate); corrected charge needs re-check |
+| Friends | Friend repayment never reduces what Levi owes parents |
+| Late entries | Closed month unchanged by a late receipt or void; the open month takes the effect |
+
+API test `tests/reconciliation.test.ts` runs the same flow over HTTP. **Browser run-through** (Playwright, iPhone-size screen): Jeff starts a settlement, sees the pending item and unapplied deduction flagged, records Levi's $600 pay with $100 kept, applies it, confirms; Levi confirms; history shows $137.56 net, $100 paid, $37.56 carried; balance shows $37.56; Jeff marks a statement match.

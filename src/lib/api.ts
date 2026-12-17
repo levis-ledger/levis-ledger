@@ -28,6 +28,37 @@ export type Expense = {
   replaces_id?: string; reason?: string   // a correction: the old record is voided in the same step
 }
 
+
+export type Direction = 'levi_owes_parents' | 'parents_owe_levi'
+export type Balances = {
+  levi_owes_parents_approved: number; parents_owe_levi_approved: number; levi_owes_parents_pending: number
+  parents_owe_levi_pending: number; net_cents: number; net_direction: Direction | 'even'
+}
+export type SettlementSummary = {
+  period_id: number; label: string; cutoff_date: string; status: 'open' | 'completed' | 'cancelled'; state: string
+  levi_owes_cents: number; parents_owe_cents: number; net_cents: number; net_direction: Direction | 'even'
+  paid_cents: number; remaining_cents: number; payments_ok: boolean; pending_count: number
+  pending_levi_owes_cents: number; pending_parents_owe_cents: number; rejected_count: number; unprocessed_receipts: number
+  unapplied_deduction_cents: number; levi_confirmed: boolean; parent_confirmed_by: string | null; fingerprint: string
+  carried_cents: number | null; adjusted_later: boolean; opened_at: string; completed_at: string | null
+}
+export type SettlementLine = {
+  obligation_key: string; kind: 'line' | 'entry' | 'carryforward' | 'reversal'; transaction_id: string | null
+  effect_date: string; direction: Direction; amount_cents: number; description: string | null; has_receipt: boolean | null
+}
+export type SettlementPayment = {
+  id: number; period_id: number; direction: Direction; method: 'employment_deduction' | 'cash' | 'other'; amount_cents: number
+  paid_on: string; income_id: string | null; note: string | null; status: string
+}
+export type Period = { id: number; label: string; cutoff_date: string; status: string; net_cents: number | null; net_direction: string | null; paid_cents: number | null; carried_cents: number | null; completed_at: string | null; cancel_reason: string | null }
+export type PayRecord = { id: string; income_date: string; pay_period: string | null; gross_cents: number; family_deduction_cents: number; net_received_cents: number }
+export type StatementCharge = {
+  transaction_id: string; txn_date: string; merchant: string; total_cents: number; account_label: string; method_nickname: string
+  approval: string; receipt_id: string | null; check_result: 'matched' | 'different' | 'not_on_statement' | 'cleared' | null
+  statement_date: string | null; statement_amount_cents: number | null; difference_cents: number | null; check_note: string | null
+  needs_recheck: boolean
+}
+
 export class ApiError extends Error {}
 
 function check<T>(r: { data: T; error: { message: string } | null }): T {
@@ -101,6 +132,28 @@ export const rpc = {
   setMerchantRule: async (merchant: string, name: string, category: number) =>
     { check(await supabase.rpc('set_merchant_rule', { p_merchant: merchant, p_display_name: name, p_category: category })) },
   storageUsage: async () => (check(await supabase.rpc('receipt_storage_usage')) as { used_bytes: number; quota_bytes: number; used_percent: number; warning_level: number }[])[0],
+  // Phase 4: reconciliation (docs/FINANCIAL_MODEL.md §14)
+  balances: async () => (check(await supabase.rpc('family_balances')) as Balances[])[0],
+  settlementSummary: async (period: number | null) =>
+    ((check(await supabase.rpc('settlement_summary', { p_period: period })) ?? []) as SettlementSummary[])[0] ?? null,
+  settlementLines: async (period: number) => check(await supabase.rpc('settlement_lines', { p_period: period })) as SettlementLine[],
+  openSettlement: async (cutoff: string, label: string | null) =>
+    check(await supabase.rpc('open_settlement', { p_cutoff: cutoff, p_label: label })) as number,
+  cancelSettlement: async (period: number, reason: string) =>
+    { check(await supabase.rpc('cancel_settlement', { p_period: period, p_reason: reason })) },
+  recordPayment: async (p: { period_id: number; method: string; amount_cents: number; paid_on: string; income_id?: string | null; note?: string | null }) =>
+    check(await supabase.rpc('record_settlement_payment', { p: { idempotency_key: crypto.randomUUID(), ...p } })) as number,
+  voidPayment: async (id: number, reason: string) => { check(await supabase.rpc('void_settlement_payment', { p_id: id, p_reason: reason })) },
+  confirmSettlement: async (period: number, fingerprint: string) =>
+    check(await supabase.rpc('confirm_settlement', { p_period: period, p_fingerprint: fingerprint })) as string,
+  recordPay: async (p: { income_date: string; pay_period: string; gross_cents: number; family_deduction_cents: number; received_on?: string | null }) =>
+    check(await supabase.rpc('record_income', { p: { idempotency_key: crypto.randomUUID(), source: 'employment', ...p } })) as string,
+  statementCharges: async (from: string, to: string) =>
+    check(await supabase.rpc('statement_charges', { p_from: from, p_to: to, p_account: null })) as StatementCharge[],
+  checkCharge: async (txn: string, result: string, statementDate: string | null, amount: number | null, note: string | null) =>
+    check(await supabase.rpc('check_statement_charge', { p_transaction: txn, p_result: result, p_statement_date: statementDate,
+                                                        p_statement_amount: amount, p_note: note })) as number,
+  addStatementCharge: async (e: Expense) => check(await supabase.rpc('add_statement_charge', { p: e })) as string,
 }
 
 /** Merchant key, same as app.merchant_key in the database. */
@@ -123,4 +176,26 @@ export function findRule(rules: MerchantRule[], merchant: string | null): Mercha
 
 export function today(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
+}
+
+export async function loadPeriods(): Promise<Period[]> {
+  return check(await supabase.from('settlement_periods')
+    .select('id,label,cutoff_date,status,net_cents,net_direction,paid_cents,carried_cents,completed_at,cancel_reason')
+    .order('id', { ascending: false }).limit(50)) as Period[]
+}
+
+export async function loadPayments(period: number): Promise<SettlementPayment[]> {
+  return check(await supabase.from('settlement_payments').select('id,period_id,direction,method,amount_cents,paid_on,income_id,note,status')
+    .eq('period_id', period).eq('status', 'active').order('id')) as SettlementPayment[]
+}
+
+/** Employment pay records with a family deduction that is not applied to any settlement yet. */
+export async function loadUnappliedPay(): Promise<PayRecord[]> {
+  const [inc, pays] = await Promise.all([
+    supabase.from('income').select('id,income_date,pay_period,gross_cents,family_deduction_cents,net_received_cents')
+      .eq('source', 'employment').eq('status', 'active').gt('family_deduction_cents', 0).order('income_date', { ascending: false }),
+    supabase.from('settlement_payments').select('income_id').eq('status', 'active').not('income_id', 'is', null),
+  ])
+  const used = new Set((check(pays) as { income_id: string }[]).map((p) => p.income_id))
+  return (check(inc) as PayRecord[]).filter((i) => !used.has(i.id))
 }
