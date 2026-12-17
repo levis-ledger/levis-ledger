@@ -2,7 +2,7 @@
 
 Status: **proposed**, pending Jeff's approval of the open decisions in `DECISIONS.md`.
 Authoritative requirements: `docs/PRODUCT_REQUIREMENTS.md` (Master Specification v2.0).
-Free-tier facts verified 2026-12-16 (sources at the bottom). Re-verify before Phase 7 deployment.
+Free-tier facts verified 2026-12-16 (sources at the bottom). Re-verified 2026-12-17 for Phase 7: Supabase Free still 500 MB database, 1 GB files, 5 GB egress, 500,000 function calls, pause after a week without database activity (restorable for a year), no automatic backups; Vercel Hobby still free with 100 GB transfer and 1,000,000 requests a month, usage pauses rather than bills. Nothing here needs a paid plan.
 
 ## 1. Design principles
 

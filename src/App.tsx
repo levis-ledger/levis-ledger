@@ -13,6 +13,7 @@ import { ReceiptReview } from './screens/ReceiptReview'
 import { Reconciliation } from './screens/Reconciliation'
 import { Reports } from './screens/Reports'
 import { Savings } from './screens/Savings'
+import { GettingStarted } from './screens/GettingStarted'
 import { Setup } from './screens/Setup'
 import { SetupOps } from './screens/SetupOps'
 import { SignIn } from './screens/SignIn'
@@ -118,7 +119,7 @@ export default function App() {
       </section>
     )
   } else if (view.kind === 'setup') {
-    body = <><button className="link back" onClick={() => back()}>← Back</button><h2>Setup</h2><Setup refs={refs} onChanged={changed} />
+    body = <><button className="link back" onClick={() => back()}>← Back</button><h2>Setup</h2><GettingStarted refs={refs} isParent={isParent} onChanged={changed} /><Setup refs={refs} onChanged={changed} />
       <section className="setup"><SetupOps isParent={isParent} /></section></>
   } else if (view.kind === 'notifications') {
     body = <><button className="link back" onClick={() => back()}>← Back</button><h2>Notifications</h2><Notifications onOpen={openLink} /></>

@@ -103,6 +103,8 @@ A reconciliation period selects approved, unsettled obligations. A settlement pa
 3. Levi's age-18 transition date.
 4. December opening amounts: discretionary budget, outstanding family and friend balances, existing funds and goals, optional account balances.
 
+Answered by Jeff 2026-12-17: (1) "Physical" is a physical card the parents supplied and "Digital" is a tap-to-pay card on Levi's phone; the parents pay both bills and Valerie reconciles what Levi owes, so both are *parent credit* in the app. (2) Yes, investment contributions count toward the long-term savings target. (3) Age-18 date: 2028-05-10. (4) Levi enters the opening amounts himself in Setup › Getting started; family amounts he enters wait for a parent's approval.
+
 ## 12. Implementation rules chosen in Phase 2 (D-009, approved by Jeff 2026-12-17)
 The spec left these details open. Each was settled conservatively; any of them can be changed later.
 
