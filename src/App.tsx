@@ -4,17 +4,21 @@ import { loadRefs, rpc, type Refs } from './lib/api'
 import { applyTheme, loadTheme, saveTheme, type Theme } from './lib/theme'
 import { configError, supabase } from './lib/supabase'
 import { Activity } from './screens/Activity'
+import { AddMore } from './screens/AddMore'
+import { Dashboard, type Go } from './screens/Dashboard'
 import { ExpenseForm } from './screens/ExpenseForm'
 import { Home } from './screens/Home'
 import { ReceiptReview } from './screens/ReceiptReview'
 import { Reconciliation } from './screens/Reconciliation'
+import { Reports } from './screens/Reports'
+import { Savings } from './screens/Savings'
 import { Setup } from './screens/Setup'
 import { SignIn } from './screens/SignIn'
 
 type Me = { role: 'levi' | 'parent'; display_name: string; parental_access_active: boolean }
 const TABS = ['Home', 'Activity', 'Add', 'Savings', 'Reconciliation'] as const
 type Tab = (typeof TABS)[number]
-type View = { kind: 'tab' } | { kind: 'receipt'; id: string } | { kind: 'manual' } | { kind: 'setup' }
+type View = { kind: 'tab' } | { kind: 'receipt'; id: string } | { kind: 'manual' } | { kind: 'setup' } | { kind: 'reports' }
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => loadTheme())
@@ -68,6 +72,12 @@ export default function App() {
     )
   }
   const isParent = me.role === 'parent'
+  const go: Go = (to) => {
+    setFlash(null)
+    if (to === 'Reports') setView({ kind: 'reports' })
+    else { setTab(to); setView({ kind: 'tab' }) }
+    window.scrollTo(0, 0)
+  }
 
   let body: React.ReactNode
   if (loadError) body = <p role="alert" className="error">{loadError}</p>
@@ -85,21 +95,27 @@ export default function App() {
     )
   } else if (view.kind === 'setup') {
     body = <><button className="link back" onClick={() => back()}>← Back</button><h2>Setup</h2><Setup refs={refs} onChanged={changed} /></>
+  } else if (view.kind === 'reports') {
+    body = <><button className="link back" onClick={() => back()}>← Back</button><h2>Charts and reports</h2><Reports refs={refs} /></>
   } else if (tab === 'Home' || tab === 'Add') {
-    body = <Home refs={refs} tick={tick} refresh={changed} onOpen={(id) => setView({ kind: 'receipt', id })} onManual={() => setView({ kind: 'manual' })} />
+    const inbox = <Home refs={refs} tick={tick} refresh={changed} onOpen={(id) => setView({ kind: 'receipt', id })} onManual={() => setView({ kind: 'manual' })} />
+    body = tab === 'Home'
+      ? <><Dashboard isParent={isParent} tick={tick} go={go} />{inbox}</>
+      : <>{inbox}<AddMore refs={refs} onChanged={changed} go={go} /></>
   } else if (tab === 'Activity') {
     body = <Activity refs={refs} isParent={isParent} onChanged={changed} onOpenReceipt={(id) => setView({ kind: 'receipt', id })} />
   } else if (tab === 'Reconciliation') {
     body = <Reconciliation refs={refs} isParent={isParent} onChanged={changed} />
   } else {
-    body = <p className="placeholder">This section arrives in a later phase.</p>
+    body = <Savings isParent={isParent} onChanged={changed} />
   }
 
   return (
     <div className="shell">
       <header>
         <h1>Levi's Ledger</h1>
-        <span className="who">{me.display_name} · {isParent ? 'Parent' : 'Levi'}</span>
+        <span className="who">{me.display_name}{isParent ? ' · Parent' : ''}</span>
+        <button className="link" onClick={() => go('Reports')}>Reports</button>
         <button className="link" onClick={() => setView({ kind: 'setup' })}>Setup</button>
         {toggle}
         <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>

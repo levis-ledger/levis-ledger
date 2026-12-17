@@ -2,6 +2,13 @@
 
 Newest first.
 
+
+## D-011 (2026-12-17, for Jeff's skim): Phase 5 reporting choices
+- Charts and the monthly report include items waiting for approval (labelled) and leave out rejected and voided ones (FINANCIAL_MODEL §15).
+- The monthly PDF is made on the phone or Mac with the free pdf-lib library (MIT licence), loaded only when a report is made. No server, no paid service. Receipts are included inside the PDF.
+- Charts are drawn by the app itself (no chart library); every chart has a "Show as table" view.
+- At month end, money Levi doesn't put in savings or a fund carries forward automatically, so nothing disappears.
+- Reports open from the header and from the Home screen rather than a sixth tab, to keep the five tabs the spec suggests.
 ## D-010 (2026-12-17, for Jeff's review): Phase 4 reconciliation rules
 Details in `FINANCIAL_MODEL.md` §14. Most important: a settlement settles each obligation exactly once and is never edited; later corrections flow into the next settlement as reversals; any change clears both confirmations; a settlement can't be confirmed while items wait for approval or a pay deduction is unapplied; **Levi can no longer void a parent-approved obligation on his own** (he corrects it and a parent re-approves); late receipts in a closed month count in the current month. Any rule can be changed later.
 
