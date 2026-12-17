@@ -124,6 +124,8 @@ export function ReceiptReview({ id, refs, isParent, onDone, onChanged }: {
             if (status === null) throw new Error('Another device is reading this receipt right now. Try again in a minute.')
           })}>{busy === 'read' ? (step ?? 'Starting…') : row.status === 'failed' ? 'Try reading again' : 'Read it now'}</button>
           {busy === 'read' && <p className="hint">Keep this screen open. The first reading on a phone takes longer.</p>}
+          {busy !== 'read' && error && <p role="alert" className="error">{error}</p>}
+          {busy !== 'read' && !error && row.status === 'failed' && row.status_detail && <p role="alert" className="error">{row.status_detail}</p>}
         </div>
       )}
 
