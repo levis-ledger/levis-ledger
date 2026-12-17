@@ -6,7 +6,7 @@ import { grayToRgba, prepareForOcr, toGray } from './imagePrep'
 import { PARSER_VERSION, parseReceiptText, type ReceiptFields } from './receiptParse'
 
 let worker: Promise<Worker> | null = null
-const MAX_OCR_SIDE = 2400
+const MAX_OCR_SIDE = 2000   // big enough for receipt text; smaller keeps iPhone memory use down
 // A reading must never hang silently (a phone can stall loading the reader or reading a large photo). Each step gets
 // a time limit; when it runs out the receipt is marked "could not be read" with the step named, so the person can try
 // again or type it in, and the next attempt starts a fresh reader.
@@ -15,9 +15,20 @@ const PAGE_LIMIT_MS = 90_000
 
 function limit<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error(`Reading stopped: ${what} took too long. Try again on Wi-Fi, or enter it by hand.`)), ms)
+    const t = setTimeout(() => reject(new Error(`Reading stopped: ${what} took too long${workerError ? ` (${workerError})` : ''}. Try again on Wi-Fi, or enter it by hand.`)), ms)
     p.then((v) => { clearTimeout(t); resolve(v) }, (e) => { clearTimeout(t); reject(e) })
   })
+}
+
+// Progress shown to the person while reading ("Loading the reader 40%", "Reading 70%"), so a stall is visible and
+// its step can be reported. Errors the reader raises inside its own thread are kept so a stall can name them.
+let progress: ((text: string) => void) | null = null
+let workerError: string | null = null
+function say(text: string) { progress?.(text) }
+const STEP: Record<string, string> = {
+  'loading tesseract core': 'Loading the reader', 'initializing tesseract': 'Starting the reader',
+  'loading language traineddata': 'Loading the reader', 'initializing api': 'Starting the reader',
+  'recognizing text': 'Reading',
 }
 
 function resetWorker() {
@@ -30,7 +41,12 @@ function ocrWorker(): Promise<Worker> {
   worker ??= (async () => {
     const { createWorker } = await import('tesseract.js')
     const base = new URL('/ocr/', location.href).href
-    const w = await createWorker('eng', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base.replace(/\/$/, ''), gzip: true })
+    workerError = null
+    const w = await createWorker('eng', 1, {
+      workerPath: base + 'worker.min.js', corePath: base, langPath: base.replace(/\/$/, ''), gzip: true,
+      logger: (m) => { const step = STEP[m.status]; if (step) say(`${step}${m.progress > 0 && m.progress < 1 ? ` ${Math.round(m.progress * 100)}%` : ''}…`) },
+      errorHandler: (e: unknown) => { workerError = String((e as Error)?.message ?? e).slice(0, 200) },
+    })
     await w.setParameters({ tessedit_pageseg_mode: '4' as never, preserve_interword_spaces: '1' })
     return w
   })()
@@ -111,9 +127,12 @@ export function applyRules(f: ReceiptFields, rules: MerchantRule[]): ReceiptFiel
  * Read one receipt end to end: claim it, read every file, apply rules, store the result.
  * Returns the new status, or null if another device is already reading it.
  */
-export async function readReceipt(receiptId: string, files: ReceiptFile[], rules: MerchantRule[], force = false): Promise<string | null> {
+export async function readReceipt(receiptId: string, files: ReceiptFile[], rules: MerchantRule[], force = false,
+                                  onProgress?: (text: string) => void): Promise<string | null> {
   if (!force && !(await rpc.claim(receiptId))) return null
+  progress = onProgress ?? null
   try {
+    say('Getting the photo…')
     let text = '', confSum = 0, confN = 0
     let tier: 'ocr' | 'pdf_text' = 'ocr'
     if (files.length === 0) throw new Error('This receipt has no photo or PDF yet. Enter it by hand.')
@@ -124,6 +143,7 @@ export async function readReceipt(receiptId: string, files: ReceiptFile[], rules
         text += r.text + '\n'; tier = r.tier
         if (r.confidence != null) { confSum += r.confidence; confN++ }
       } else {
+        say('Preparing the photo…')
         const bmp = await limit(createImageBitmap(blob, { imageOrientation: 'from-image' }), LOAD_LIMIT_MS, 'opening the photo')
         const r = await ocrCanvas(await canvasFromBitmap(bmp))
         bmp.close()
@@ -131,6 +151,7 @@ export async function readReceipt(receiptId: string, files: ReceiptFile[], rules
       }
     }
     if (text.replace(/\s/g, '').length < 5) throw new Error('No text could be read. Try a sharper, well-lit photo, or enter it by hand.')
+    say('Saving…')
     const fields = applyRules(parseReceiptText(text, today()), rules)
     const engine = `${tier === 'pdf_text' ? 'pdf.js' : 'tesseract.js 7'} + ${PARSER_VERSION}`
     const res = await rpc.saveExtraction(receiptId, tier, engine, text.slice(0, 30000), confN ? Math.round(confSum / confN) : null, fields)
@@ -139,5 +160,7 @@ export async function readReceipt(receiptId: string, files: ReceiptFile[], rules
     const msg = (e as Error).message || 'could not be read'
     try { await rpc.fail(receiptId, msg) } catch { /* already finished elsewhere */ }
     return 'failed'
+  } finally {
+    progress = null
   }
 }
