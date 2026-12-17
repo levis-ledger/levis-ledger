@@ -1,6 +1,8 @@
 -- Phase 4 gate: end-to-end reconciliation with no double counting (spec §29 phase 4, §30 "Reconciliation").
 -- Rules: docs/FINANCIAL_MODEL.md §14.
 begin;
+-- Rules here predate the 1/3rd Monthly Savings hold (D-013); it is tested in 007_monthly_hold.test.sql.
+update public.family_settings set hold_one_third = false where id;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 

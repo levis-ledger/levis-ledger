@@ -125,8 +125,8 @@ ul.recent .m { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: 
 .savings h3, .reports h3 { margin: 22px 0 8px; }
 .savings .seg, .reports .seg { margin-bottom: 10px; }
 ul.cards { gap: 10px; }
-.cards .top { display: flex; gap: 8px; align-items: baseline; }
-.cards .top strong { flex: 1; }
+.cards .top, .hold .top { display: flex; gap: 8px; align-items: baseline; }
+.cards .top strong, .hold .top strong { flex: 1; }
 form.inline { display: grid; gap: 10px; margin: 10px 0; max-width: 640px; }
 .month-end { margin: 12px 0; display: grid; gap: 10px; }
 .month-end h4 { margin: 0; }

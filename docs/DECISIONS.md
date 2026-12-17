@@ -2,6 +2,10 @@
 
 Newest first.
 
+## D-013 (2026-12-17, requested by Jeff): 1/3rd Monthly Savings
+- One third of each month's budget is held aside the moment the budget is entered and shown on Home and in the Savings tab as "1/3rd Monthly Savings". Levi moves it, whenever he likes and without parent approval, to Available, a planned fund, long-term savings or an investment (Jeff: "he is responsible enough to manage his own funds"). Rules: `FINANCIAL_MODEL.md` §16.
+- Choices made to keep it simple and safe: only the monthly budget is held (not gifts or carryforward); a month can't be closed until the hold is empty; moves into savings or investments count toward the 33% target; nothing moves automatically.
+
 ## D-012 (2026-12-17, for Jeff's skim): Phase 6 operations choices
 - **Email intake** accepts only emails sent from a family member's login address; the receipt belongs to whoever forwarded it. Each PDF or picture attachment is its own receipt; an email without one is saved as a PDF of the email (pictures, links and scripts stripped first). Limit 60 a day. Emails are labelled, never deleted.
 - **Notifications:** Levi weekly (Sunday by default, his choice) if receipts wait, month end (3 days before, his choice), parent corrections, rejections, approvals (one a day), settlement steps, budget at 75/90/100 %. Parents: one approval reminder on the 1st, settlement steps, system problems. No pushes 9 PM–8 AM Eastern. Everything also shows in the app.

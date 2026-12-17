@@ -1,6 +1,8 @@
 -- Phase 6: notifications and reminders, alerts and health checks, push bookkeeping, email intake and backup checks.
 -- Spec §14, §22, §23, §24. The Edge Functions and Apps Script are tested end to end in tests/operations.test.ts.
 begin;
+-- Rules here predate the 1/3rd Monthly Savings hold (D-013); it is tested in 007_monthly_hold.test.sql.
+update public.family_settings set hold_one_third = false where id;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 

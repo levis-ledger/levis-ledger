@@ -85,6 +85,14 @@ export function Dashboard({ isParent, tick, go }: { isParent: boolean; tick: num
           {b && b.warning_level > 0 && b.deficit === 0 && <span className="sub warn">⚠ {WARN[b.warning_level]}</span>}
           {b && b.spent_pending > 0 && <span className="sub">Includes {formatCents(b.spent_pending)} not yet approved or rejected</span>}
         </div>
+        {b?.budget_set && b.held_savings > 0 && (
+          <button className="tile action" onClick={() => go('Savings')}>
+            <span className="label">1/3rd Monthly Savings</span>
+            <span className="big-num">{formatCents(b.hold_remaining)}</span>
+            <span className="sub">{b.hold_moved > 0 ? `of ${formatCents(b.held_savings)} set aside · ${formatCents(b.hold_moved)} moved` : 'Set aside from this month\'s budget'}</span>
+            {!isParent && b.hold_remaining > 0 && <span className="sub">Tap to move it to Available, a fund, savings or investments</span>}
+          </button>
+        )}
         <div className="tile">
           <span className="label">{isParent ? 'Levi can spend this week' : 'This week you can spend'}</span>
           <span className="big-num">{b?.budget_set && b.weekly_allowance != null ? formatCents(b.weekly_allowance) : '—'}</span>
