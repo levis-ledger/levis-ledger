@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 5 (dashboards, charts, reports, export) built 2026-12-17, awaiting Jeff's approval to merge and apply. Phase 4 is live. Real-receipt check (Phase 3) deferred: Levi will try real receipts himself.
+**Phase:** 5 (dashboards, charts, reports, export) live 2026-12-17; family acceptance of the Phase 5 gate pending. Next: Phase 6 (Gmail intake, push notifications, reminders, monitoring, backups). Phase 4 is live. Real-receipt check (Phase 3) deferred: Levi will try real receipts himself.
 **Last updated:** 2026-12-17
 
 ## Done
@@ -47,6 +47,7 @@
 - Migration `reports` (`supabase/migrations/20261220000000_reports.sql`): two read-only functions for charts and the monthly report. Rules: `FINANCIAL_MODEL.md` §15 (D-011, for Jeff's skim).
 - Screens: Home dashboards (Levi and parents), Savings tab (budget, month end, funds, savings, investments, savings %), Add tab (income, friend repayments), Charts and reports (five charts, monthly PDF with receipts, CSV/JSON export), install help in Setup.
 - Tests: 384 database tests, 56 app/API tests, browser run-through on phone and Mac sizes (`TESTING.md`).
+- PR #10 merged 2026-12-17 (Jeff approved). Migration `reports` applied to `gvtvitcckqupzvgztjua` (ref verified first). Post-check: both functions byte-identical to the tested copy, signed-in only (not anonymous); 31 public tables, all with RLS. Security advisor: no new notices (the new functions run with the caller's own permissions).
 - Gate still to confirm by the family: Levi does a week of daily use (receipts, budget, a fund) and the family runs one month-end (settlement, monthly PDF) on their own devices.
 
 ## Deferred blockers
