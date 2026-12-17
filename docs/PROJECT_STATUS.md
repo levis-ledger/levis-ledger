@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 7 (production and family acceptance) started 2026-12-17. Phases 1 to 6 are live. Onboarding answers from Jeff received 2026-12-17 (see Phase 7 progress). Settings fix and Getting started are live. Waiting on Jeff's approval of 1/3rd Monthly Savings.
+**Phase:** 7 (production and family acceptance) started 2026-12-17. Phases 1 to 6 are live. Onboarding answers from Jeff received 2026-12-17 (see Phase 7 progress). Settings fix, Getting started and 1/3rd Monthly Savings are live.
 **Last updated:** 2026-12-17
 
 ## Done
@@ -70,7 +70,8 @@
 - Jeff's onboarding answers (2026-12-17), recorded in `FINANCIAL_MODEL.md` §11: "Physical" = a physical card the parents supplied, "Digital" = a tap-to-pay card on Levi's phone; parents pay both bills and Valerie reconciles what Levi owes (both are Mom and Dad's credit card in the app). Investments count toward the savings target. Age-18 date 2028-05-10. Levi enters his own starting amounts (he has started).
 - Applied to the live data 2026-12-17 (no purchases existed yet): the "Physical card" account ("Parents visa") was saved as Levi's debit card and is now Mom and Dad's credit card; age-18 date set to 2028-05-10; investments count. Levi adds "Digital" himself (same type, or the same card if it's on the same bill).
 - PR #14 merged and migration `settings_fix` applied 2026-12-17 (Jeff approved). Post-check: all four functions now have the WHERE clause.
-- 1/3rd Monthly Savings requested by Jeff 2026-12-17 (D-013): built and tested, waiting for Jeff's approval to merge and apply migration `monthly_hold`.
+- 1/3rd Monthly Savings (D-013): PR #15 merged and migration `monthly_hold` applied 2026-12-17 (Jeff approved). December's $900 budget holds $300.
+- Cash purchases Levi pays for the parents: already supported (payment type Levi's cash + "Parents cover"); Levi needs to add a Cash option in Setup.
 - Still to do: Levi finishes his data, iPhone and Mac check, real transactions, one month-end settlement, restore test from a real weekly backup, sign-off from Jeff and Levi.
 
 ## Deferred blockers

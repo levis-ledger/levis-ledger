@@ -116,8 +116,10 @@ export function ReceiptReview({ id, refs, isParent, onDone, onChanged }: {
       {open && ['queued', 'processing', 'failed', 'received'].includes(row.status) && (
         <div className="actions">
           <button disabled={!!busy} onClick={() => act('read', async () => {
-            if (row.status === 'failed') await rpc.retry(id)
-            await readReceipt(id, files, refs.rules)
+            // A person asked: start over even if an earlier reading stalled or another device holds it.
+            await rpc.retry(id)
+            const status = await readReceipt(id, files, refs.rules)
+            if (status === null) throw new Error('Another device is reading this receipt right now. Try again in a minute.')
           })}>{busy === 'read' ? 'Reading… (can take a minute)' : row.status === 'failed' ? 'Try reading again' : 'Read it now'}</button>
         </div>
       )}
