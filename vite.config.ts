@@ -13,8 +13,11 @@ export default defineConfig({
         name: "Levi's Ledger",
         short_name: "Levi's Ledger",
         description: 'Private family ledger and budget',
+        id: '/',
         start_url: '/',
+        scope: '/',
         display: 'standalone',
+        categories: ['finance'],
         background_color: '#ffffff',
         theme_color: '#166534',
         icons: [

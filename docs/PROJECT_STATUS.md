@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 4 (reconciliation) built 2026-12-17. Next: Phase 5 (dashboards, reports, export). Real-receipt check (Phase 3) deferred: Levi will try real receipts himself.
+**Phase:** 5 (dashboards, charts, reports, export) built 2026-12-17, awaiting Jeff's approval to merge and apply. Phase 4 is live. Real-receipt check (Phase 3) deferred: Levi will try real receipts himself.
 **Last updated:** 2026-12-17
 
 ## Done
@@ -41,12 +41,18 @@
 - Screen: Reconciliation tab (balances, current settlement, payments, record pay, confirm, history, parents' card statement check).
 - Tests: 363 database tests, 37 app/API tests, browser run-through (`TESTING.md`).
 - Levi's login created 2026-12-17 (role Levi). He can sign in now.
+- PR #9 merged 2026-12-17 (Jeff approved). Migration `reconciliation` applied to `gvtvitcckqupzvgztjua` (ref verified first). Post-check: functions byte-identical to the tested copy; 31 public tables, all with RLS.
+
+## Phase 5 progress
+- Migration `reports` (`supabase/migrations/20261220000000_reports.sql`): two read-only functions for charts and the monthly report. Rules: `FINANCIAL_MODEL.md` §15 (D-011, for Jeff's skim).
+- Screens: Home dashboards (Levi and parents), Savings tab (budget, month end, funds, savings, investments, savings %), Add tab (income, friend repayments), Charts and reports (five charts, monthly PDF with receipts, CSV/JSON export), install help in Setup.
+- Tests: 384 database tests, 56 app/API tests, browser run-through on phone and Mac sizes (`TESTING.md`).
+- Gate still to confirm by the family: Levi does a week of daily use (receipts, budget, a fund) and the family runs one month-end (settlement, monthly PDF) on their own devices.
 
 ## Deferred blockers
 - None. (Gmail SMTP was set up 2026-12-16; D-008 resolved.)
 
 ## Not needed until later
-- Vercel Hobby account (Phase 1 end or Phase 5): sign up with the levis-ledger GitHub account.
 - Apps Script consent in levisledger@gmail.com (Phase 6).
 - Onboarding facts: login emails, card nickname mapping, age-18 date, opening balances (Phase 7, see `FINANCIAL_MODEL.md` §11).
 

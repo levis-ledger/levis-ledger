@@ -1,5 +1,13 @@
 # Changelog
 
+## Phase 5 (2026-12-17)
+- Home dashboard for Levi: available this month, this week's amount, owed each way, savings toward the target, receipts to process, recent activity. Parents also see what waits for their approval and the current settlement.
+- Savings tab: set the monthly budget (including a partial first month), close a month (choose savings or funds; the rest carries), planned funds (create, set aside, release, move, close), savings goals and investments (add, take out, move), change the savings percentage. Parents can view; only Levi changes them.
+- Add tab: income (job pay, gift, other) and "a friend paid me back" (or let them off), with who still owes Levi.
+- Charts and reports: the five approved charts (3/6/12/24 months, tap for numbers, table view), monthly PDF report with receipts attached, CSV spreadsheets and JSON export (one month or everything).
+- Theme also colors the phone status bar; install instructions for iPhone and Mac in Setup; wider layout on Mac.
+- 21 new database tests (384 total), 14 new app tests and 3 API tests, browser run-through on iPhone and Mac sizes in light and dark.
+
 ## Phase 4 (2026-12-17)
 - Family settlements: a parent starts one with a cut-off date; gross amounts both ways, net, provisional amounts kept separate, and what blocks confirmation.
 - Payments: taken from Levi's pay (linked to the pay record, exact amount, once), cash or another way; partial and multiple payments; unpaid remainder carried forward.

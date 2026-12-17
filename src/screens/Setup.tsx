@@ -1,6 +1,7 @@
 // Cards and cash, friends, store rules and storage use. Several nicknames can point at one card (spec §6).
 import { useEffect, useState } from 'react'
 import { rpc, type Refs } from '../lib/api'
+import { isInstalled } from '../lib/theme'
 
 const KINDS: [string, string][] = [['levi_debit', "Levi's debit card"], ['levi_cash', "Levi's cash"], ['parent_credit', "Parents' credit card"]]
 
@@ -73,6 +74,15 @@ export function Setup({ refs, onChanged }: { refs: Refs; onChanged: () => void }
             {refs.categories.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </li>))}</ul>
+
+      <h3>App on your phone or Mac</h3>
+      {isInstalled() ? <p className="hint">You're using the installed app.</p> : (
+        <ul className="hint">
+          <li>iPhone: open this page in Safari, tap the Share button, then <strong>Add to Home Screen</strong>.</li>
+          <li>Mac: in Safari, choose <strong>File › Add to Dock</strong>. In Chrome, use the install icon in the address bar.</li>
+        </ul>
+      )}
+      <p className="hint">Updates install by themselves the next time the app opens.</p>
 
       <h3>Receipt storage</h3>
       {usage ? <p className={usage.warning_level ? 'warn' : 'hint'}>{(usage.used_bytes / 1048576).toFixed(1)} MB of 1,024 MB free storage used ({usage.used_percent}%).</p> : <p className="hint">…</p>}

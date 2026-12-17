@@ -79,3 +79,16 @@ These are generated images; real crumpled thermal receipts will be harder. Real 
 | Late entries | Closed month unchanged by a late receipt or void; the open month takes the effect |
 
 API test `tests/reconciliation.test.ts` runs the same flow over HTTP. **Browser run-through** (Playwright, iPhone-size screen): Jeff starts a settlement, sees the pending item and unapplied deduction flagged, records Levi's $600 pay with $100 kept, applies it, confirms; Levi confirms; history shows $137.56 net, $100 paid, $37.56 carried; balance shows $37.56; Jeff marks a statement match.
+
+
+## Phase 5 coverage (spec §29 phase 5, §21): `supabase/tests/005_reports.test.sql`, 21 checks
+| Area | Covered |
+|---|---|
+| Month figures | Income (job pay before deduction, gifts apart, deduction shown), Levi's costs, parent-covered, pending, friend loans and repayments, fund set-asides vs funded purchases, refunds |
+| No double counting | Every non-rejected allocation line counted exactly once; category totals equal month totals; savings target/actual identical to `savings_progress`; agrees with the budget once rejected items are set aside |
+| Savings and investments | Opening balance not a contribution; a transfer moves money without creating any; month-end balances |
+| Limits and access | 36-month limit, reversed range refused; parents see the same figures; outsiders and anonymous get nothing |
+
+App tests `src/lib/reports.test.ts`: month arithmetic (year ends, leap years), chart shaping, CSV quoting and formula-injection guard, report contents (parts, totals, missing receipts, balances), PDF-safe text, a real PDF with a receipt page and a missing-file fallback, CSV exports. API test `tests/reports.test.ts`: a new expense appears once; Levi and a parent see identical figures; outsiders/anonymous refused; every exported table readable.
+
+**Browser run-through** (Playwright against the local stack, six months of seeded activity and one photographed receipt): Levi on an iPhone-size screen in light mode sees the dashboard, sets aside $25 into a fund and records a friend's $5 repayment from the screens, opens charts. Jeff on a Mac-size screen in dark mode sees 4 approvals waiting, hovers a chart, downloads the monthly PDF (3 pages, the receipt photo on its own page), the four CSV files and the full JSON export; the Savings tab shows him no edit buttons. No console errors.
