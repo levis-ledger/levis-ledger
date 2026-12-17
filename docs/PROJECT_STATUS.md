@@ -1,7 +1,7 @@
 # Project status
 
-**Phase:** 3 (receipt workflows) built and tested locally 2026-12-16; PR open. Next: merge, apply migration `receipts`, then Jeff tries real receipts.
-**Last updated:** 2026-12-16
+**Phase:** 3 (receipt workflows) live 2026-12-17. Next: real-receipt acceptance (Jeff or Levi confirms about 10 real receipts), then Phase 4.
+**Last updated:** 2026-12-17
 
 ## Done
 - Master Specification saved verbatim as `docs/PRODUCT_REQUIREMENTS.md` (sha256 `8f84f8ea…a3272eec3ba1a273c9f3`).
@@ -32,6 +32,7 @@
 - Migration `receipts` (`supabase/migrations/20261218000000_receipts.sql`): receipts, files, readings, store rules, inbox view, capture/read/confirm/duplicate functions. Rules: `FINANCIAL_MODEL.md` §13.
 - Screens: Home (add receipt + inbox), receipt review with splitting, entry without a receipt, Activity (correct, void, parent approval), Setup (cards, nicknames, friends, store rules, storage use).
 - Tests: 274 database tests, 35 app/API tests, browser run-through. OCR accuracy on generated photos: total right 14 of 18; misses are flagged (`TESTING.md`).
+- PR #7 merged 2026-12-16 (Jeff approved). Migration `receipts` applied to `gvtvitcckqupzvgztjua` (ref verified first). Post-check: all 20 new functions and the inbox view are byte-identical to the tested versions; 25 public tables, all with RLS. Security advisor: new functions show the same by-design notice as Phase 2 (each checks the caller's family role).
 - Gate still to confirm with real receipts: Jeff or Levi photographs 10 or so real receipts (restaurant, gas, store, a crumpled one) and confirms them.
 - Not in Phase 3: email forwarding (Phase 6), AI reading on Jeff's Mac (Phase 6), dashboards (Phase 5), reconciliation (Phase 4).
 
