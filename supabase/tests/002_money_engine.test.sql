@@ -1,6 +1,8 @@
 -- Phase 2 gate: deterministic accounting tests (spec §29 phase 2, §30). Rules: docs/FINANCIAL_MODEL.md.
 -- Settlement / reconciliation tests arrive with Phase 4.
 begin;
+-- Rules here predate the 1/3rd Monthly Savings hold (D-013); it is tested in 007_monthly_hold.test.sql.
+update public.family_settings set hold_one_third = false where id;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 

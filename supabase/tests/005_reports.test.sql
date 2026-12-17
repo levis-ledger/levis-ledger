@@ -1,6 +1,8 @@
 -- Phase 5: report figures (spec §21). Every chart and report number must equal the ledger, with no double counting.
 -- Rules: docs/FINANCIAL_MODEL.md §15.
 begin;
+-- Rules here predate the 1/3rd Monthly Savings hold (D-013); it is tested in 007_monthly_hold.test.sql.
+update public.family_settings set hold_one_third = false where id;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 

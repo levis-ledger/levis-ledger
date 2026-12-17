@@ -68,6 +68,7 @@ export function Savings({ isParent, onChanged }: { isParent: boolean; onChanged:
         ))}
       </div>
       {budget && <BudgetCard b={budget} />}
+      {budget && budget.held_savings > 0 && <HoldCard b={budget} canEdit={canEdit} funds={openFunds} pots={pots} run={run} busy={busy} />}
       {canEdit && budget && !budget.closed && <SetBudget month={month} b={budget} run={run} busy={busy} />}
       {canEdit && <MonthEnd b={prev && !prev.closed && prev.budget_set ? prev : budget && !budget.closed && budget.days_left <= 1 && budget.budget_set ? budget : null}
                             funds={openFunds} pots={pots.filter((p) => p.kind === 'savings')} run={run} busy={busy} />}
@@ -110,6 +111,7 @@ function BudgetCard({ b }: { b: BudgetStatus }) {
     <div className="card">
       <dl className="nums">
         <dt>Monthly budget{b.is_partial ? ' (partial month)' : ''}</dt><dd>{formatCents(b.discretionary)}</dd>
+        {b.hold_remaining !== 0 && <><dt>In 1/3rd Monthly Savings</dt><dd>-{formatCents(b.hold_remaining)}</dd></>}
         {b.carryforward_in !== 0 && <><dt>Carried from last month</dt><dd>{formatCents(b.carryforward_in)}</dd></>}
         {b.adjustments !== 0 && <><dt>Adjustments</dt><dd>{formatCents(b.adjustments)}</dd></>}
         {b.reserved_to_funds !== 0 && <><dt>Set aside in funds</dt><dd>-{formatCents(b.reserved_to_funds)}</dd></>}
@@ -150,6 +152,12 @@ function MonthEnd({ b, funds, pots, run, busy }: { b: BudgetStatus | null; funds
   const [choices, setChoices] = useState<Record<string, string>>({})
   if (!b || today() < monthEnd(b.month)) return null
   const left = b.available
+  if (b.hold_remaining > 0) return (
+    <div className="card month-end">
+      <h4>Close {monthLabel(b.month)}</h4>
+      <p>First move the {formatCents(b.hold_remaining)} still in 1/3rd Monthly Savings (above): to Available, a fund, savings or investments.</p>
+    </div>
+  )
   const parts = Object.entries(choices).filter(([, v]) => v.trim())
   return (
     <div className="card month-end">
@@ -170,6 +178,39 @@ function MonthEnd({ b, funds, pots, run, busy }: { b: BudgetStatus | null; funds
         if (cf < 0) throw new Error(`Those add up to more than the ${formatCents(left)} left.`)
         await call('close_month', { p_month: b.month, p_carryforward: cf, p_choices: list })
       }, `${monthLabel(b.month)} closed.`)}>Close the month</button>
+    </div>
+  )
+}
+
+function HoldCard({ b, canEdit, funds, pots, run, busy }: { b: BudgetStatus; canEdit: boolean; funds: FundBalance[]; pots: PotBalance[]; run: Run; busy: boolean }) {
+  const [to, setTo] = useState('available')
+  const [amt, setAmt] = useState('')
+  return (
+    <div className="card hold">
+      <div className="top"><strong>1/3rd Monthly Savings</strong><span className="num">{formatCents(b.hold_remaining)}</span></div>
+      <Progress value={b.hold_moved} max={b.held_savings} label="1/3rd Monthly Savings moved so far" />
+      <span className="hint">A third of {monthLabel(b.month)}'s budget ({formatCents(b.held_savings)}) is set aside so it isn't spent by accident.
+        {b.hold_moved > 0 ? ` ${formatCents(b.hold_moved)} moved so far.` : ''} {canEdit ? 'You decide where it goes.' : 'Levi decides where it goes.'}</span>
+      {canEdit && !b.closed && b.hold_remaining > 0 && (
+        <form className="inline" onSubmit={(e) => { e.preventDefault(); void run(async () => {
+          const c = amount(amt)
+          const [k, id] = to.split(':')
+          await call('move_hold', { p_month: b.month, p_to: k, p_amount: c, p_target: id ? Number(id) : null })
+          setAmt('')
+        }, 'Moved.') }}>
+          <div className="row">
+            <label>Amount<input inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} placeholder={(b.hold_remaining / 100).toFixed(2)} /></label>
+            <label>Move to<select value={to} onChange={(e) => setTo(e.target.value)}>
+              <option value="available">Available (spend this month)</option>
+              {funds.map((f) => <option key={f.fund_id} value={`fund:${f.fund_id}`}>Planned fund: {f.name}</option>)}
+              {pots.filter((p) => p.kind === 'savings').map((p) => <option key={p.pot_id} value={`savings:${p.pot_id}`}>Long-term savings: {p.name}</option>)}
+              {pots.filter((p) => p.kind === 'investment').map((p) => <option key={p.pot_id} value={`savings:${p.pot_id}`}>Investment: {p.name}</option>)}
+            </select></label>
+          </div>
+          {funds.length + pots.length === 0 && <p className="hint">To move it to a fund, savings or an investment, create one below first.</p>}
+          <button type="submit" disabled={busy}>Move</button>
+        </form>
+      )}
     </div>
   )
 }

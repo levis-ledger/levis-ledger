@@ -1,6 +1,8 @@
 # Changelog
 
 ## Phase 7 (2026-12-17, in progress)
+- 1/3rd Monthly Savings (D-013, FINANCIAL_MODEL §16): a third of each month's budget is set aside when the budget is entered. Home shows it next to Available; the Savings tab shows it with a Move button (to Available, a planned fund, long-term savings or an investment). Levi decides; no parent approval. A month can't be closed until it's empty. Migration `monthly_hold` (additive).
+- 41 new database tests (504 total) in `007_monthly_hold.test.sql`; older rule tests run with the hold off. 1 new API test (84 app/API total).
 - Fix: four settings switches failed on the live server ("UPDATE requires a WHERE clause"): Levi's reminder choices, keeping parents' access after 18, which expenses need approval, and whether investments count. Supabase refuses updates without a WHERE clause for app requests; the database tests run without that guard, so they missed it. Migration `settings_fix` adds the clause; nothing else changes.
 - Setup › Getting started: starting amounts owed between Levi and his parents (Levi's wait for a parent), starting amounts friends owe, whether investments count toward the savings target (parents set it), and the turning-18 date with Levi's "keep Mom and Dad's access" button.
 - Cards: the list shows each card's type, the type must be chosen (it used to default to Levi's debit card), and a nickname can be pointed at a different card.

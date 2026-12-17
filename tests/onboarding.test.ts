@@ -105,6 +105,17 @@ describe.skipIf(!run)('onboarding through the API (local stack)', () => {
     expect(data).toEqual({ approval_scope: 'all_expenses', levi_reminder_dow: 3, month_end_reminder_days: 5 })
   })
 
+  it('1/3rd Monthly Savings: a $900 budget shows $600 available and $300 set aside; Levi moves it, a parent cannot', async () => {
+    type B = { held_savings: number; hold_remaining: number; spendable: number; available: number }
+    await call(levi, 'set_monthly_budget', { p_month: '2031-01-01', p_amount: 90000, p_prorate_from: null })
+    let b = (await call<B[]>(levi, 'budget_status', { p_month: '2031-01-01' }))[0]
+    expect([b.held_savings, b.hold_remaining, b.spendable, b.available]).toEqual([30000, 30000, 60000, 60000])
+    await expect(call(jeff, 'move_hold', { p_month: '2031-01-01', p_to: 'available', p_amount: 100 })).rejects.toThrow(/only Levi/)
+    await call(levi, 'move_hold', { p_month: '2031-01-01', p_to: 'available', p_amount: 10000 })
+    b = (await call<B[]>(jeff, 'budget_status', { p_month: '2031-01-01' }))[0]
+    expect([b.hold_remaining, b.available]).toEqual([20000, 70000])
+  })
+
   it('someone who is not a family member can read or record nothing', async () => {
     const { data } = await outsider.from('family_entries').select('id')
     expect(data ?? []).toHaveLength(0)

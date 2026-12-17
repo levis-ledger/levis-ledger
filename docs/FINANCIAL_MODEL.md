@@ -168,3 +168,17 @@ Implemented in `supabase/migrations/20261220000000_reports.sql` (read-only), tes
 8. **Monthly report** (PDF, made on the device): summary, any settlement whose cut-off falls in the month (gross both ways, net, payments, carried amount), balances as of the moment the report is made (including earlier unpaid amounts and not-yet-approved amounts, labelled), every purchase with its parts, purchases without a receipt, unfinished receipts, friend receivables, income, savings/fund/investment movements, spending by category, and every receipt image or PDF page for the month's purchases.
 9. **Export:** JSON copies every table a family member can read, as stored (amounts in integer cents), either one month or everything. CSV files (purchases by line, income, savings and funds, settlements) use dollars with two decimals; text that a spreadsheet would run as a formula is prefixed with an apostrophe.
 10. **Month end.** When Levi closes a month, whatever he doesn't put into savings or a fund carries to the next month (nothing is left unassigned). A deficit always carries.
+
+## 16. 1/3rd Monthly Savings (Phase 7, requested by Jeff 2026-12-17; D-013)
+Jeff asked that one third of each month's budget be set aside as soon as the budget is entered, so Levi doesn't spend it by accident. Levi then decides where it goes. Jeff's words: "he is responsible enough to manage his own funds", so no parent approval is needed for any move.
+
+1. **The hold.** `hold = round_half_up(discretionary ÷ 3)`, where *discretionary* is the month's budget after any partial-month proration (§12.11). Only the monthly budget is held; carryforward, gifts and other adjustments are not.
+2. **Budget arithmetic** (extends §12.10): `spendable = … − hold_remaining`, where `hold_remaining = hold − released to Available − moved to funds − moved to savings or investments` (active moves of that month only). So with a $900 budget, Available starts at $600 and the hold shows $300.
+3. **Moves** (Levi only, any amount up to what's left in the hold, any number of times):
+   - **To Available:** the amount becomes spendable this month.
+   - **To a planned fund, long-term savings or an investment:** recorded as an ordinary contribution from the budget, marked as coming from the hold. A move into savings or investments counts toward the savings target like any other contribution (§12.8, investments count per §11).
+   A move is dated today, or the month's last day for a past month that is still open, or its first day for a future month.
+4. **Corrections.** A release to Available can be voided with a reason; a move into a fund or savings is voided like any other movement. Either way the amount returns to the hold.
+5. **Month end.** A month can't be closed while anything is left in the hold: Levi first moves it (Available, a fund, savings or investments). Nothing is moved automatically.
+6. **Which months.** Every month whose budget is set from now on, plus any month that was open when this started (December 2026). Closed months are unchanged. A parent can't turn it off in the app yet; that would be a small change if wanted.
+7. **Not a bank balance.** Like the rest of the budget, the hold is a plan for money, not a separate account.

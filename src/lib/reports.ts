@@ -16,6 +16,7 @@ export type BudgetStatus = {
   reserved_to_funds: number; saved_from_budget: number; carryforward_out: number; spendable: number; spent: number
   spent_pending: number; fronted_for_friends: number; friend_repayments: number; used: number; available: number
   deficit: number; used_percent: number | null; warning_level: number; days_left: number; weekly_allowance: number | null; closed: boolean
+  held_savings: number; hold_moved: number; hold_remaining: number
 }
 export type FundBalance = { fund_id: number; name: string; status: string; target_cents: number | null; contributed: number; spent: number; balance: number; remaining_to_target: number | null }
 export type PotBalance = { pot_id: number; kind: 'savings' | 'investment'; name: string; target_cents: number | null; balance: number; remaining_to_target: number | null }
