@@ -25,6 +25,7 @@ export function ReceiptReview({ id, refs, isParent, onDone, onChanged }: {
   const [showText, setShowText] = useState(false)
   const [rawText, setRawText] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
+  const [step, setStep] = useState<string | null>(null)
 
   useEffect(() => {
     let live = true
@@ -118,9 +119,11 @@ export function ReceiptReview({ id, refs, isParent, onDone, onChanged }: {
           <button disabled={!!busy} onClick={() => act('read', async () => {
             // A person asked: start over even if an earlier reading stalled or another device holds it.
             await rpc.retry(id)
-            const status = await readReceipt(id, files, refs.rules)
+            setStep(null)
+            const status = await readReceipt(id, files, refs.rules, false, setStep)
             if (status === null) throw new Error('Another device is reading this receipt right now. Try again in a minute.')
-          })}>{busy === 'read' ? 'Reading… (can take a minute)' : row.status === 'failed' ? 'Try reading again' : 'Read it now'}</button>
+          })}>{busy === 'read' ? (step ?? 'Starting…') : row.status === 'failed' ? 'Try reading again' : 'Read it now'}</button>
+          {busy === 'read' && <p className="hint">Keep this screen open. The first reading on a phone takes longer.</p>}
         </div>
       )}
 
