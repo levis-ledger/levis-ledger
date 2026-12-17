@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 3 (receipt workflows) live 2026-12-17. Next: real-receipt acceptance (Jeff or Levi confirms about 10 real receipts), then Phase 4.
+**Phase:** 4 (reconciliation) built 2026-12-17. Next: Phase 5 (dashboards, reports, export). Real-receipt check (Phase 3) deferred: Levi will try real receipts himself.
 **Last updated:** 2026-12-17
 
 ## Done
@@ -26,7 +26,7 @@
 - PR #5 merged 2026-12-16 (Jeff approved). Migration `money_engine` applied to `gvtvitcckqupzvgztjua` (ref verified first). Post-check: 21 public tables, all with RLS; 9 categories; 33% rate; no transactions.
 - Security advisor (2026-12-16): the new write functions are callable by signed-in users **by design**; each checks the caller's family role first (same as Phase 1's `whoami`). "Leaked password protection" doesn't apply (no passwords; email codes only).
 - No screens yet for the money engine; those come in Phase 3 (receipts/manual entry) and Phase 5 (dashboards).
-- Known gap for Phase 4: late entries into a closed month (see `FINANCIAL_MODEL.md` §12.16).
+- Late entries into a closed month: handled in Phase 4 (`FINANCIAL_MODEL.md` §14.10).
 
 ## Phase 3 progress
 - Migration `receipts` (`supabase/migrations/20261218000000_receipts.sql`): receipts, files, readings, store rules, inbox view, capture/read/confirm/duplicate functions. Rules: `FINANCIAL_MODEL.md` §13.
@@ -36,8 +36,14 @@
 - Gate still to confirm with real receipts: Jeff or Levi photographs 10 or so real receipts (restaurant, gas, store, a crumpled one) and confirms them.
 - Not in Phase 3: email forwarding (Phase 6), AI reading on Jeff's Mac (Phase 6), dashboards (Phase 5), reconciliation (Phase 4).
 
+## Phase 4 progress
+- Migration `reconciliation` (`supabase/migrations/20261219000000_reconciliation.sql`): settlements, payments, dual confirmation, carryforward, reversals of settled items, statement check, late entries into closed months. Rules: `FINANCIAL_MODEL.md` §14 (D-010, for Jeff's skim).
+- Screen: Reconciliation tab (balances, current settlement, payments, record pay, confirm, history, parents' card statement check).
+- Tests: 363 database tests, 37 app/API tests, browser run-through (`TESTING.md`).
+- Levi's login created 2026-12-17 (role Levi). He can sign in now.
+
 ## Deferred blockers
-- Custom SMTP (levisledger@gmail.com app password, D-008): required before Levi or Valerie can sign in.
+- None. (Gmail SMTP was set up 2026-12-16; D-008 resolved.)
 
 ## Not needed until later
 - Vercel Hobby account (Phase 1 end or Phase 5): sign up with the levis-ledger GitHub account.

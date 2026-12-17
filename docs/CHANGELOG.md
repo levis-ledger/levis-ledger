@@ -1,5 +1,15 @@
 # Changelog
 
+## Phase 4 (2026-12-17)
+- Family settlements: a parent starts one with a cut-off date; gross amounts both ways, net, provisional amounts kept separate, and what blocks confirmation.
+- Payments: taken from Levi's pay (linked to the pay record, exact amount, once), cash or another way; partial and multiple payments; unpaid remainder carried forward.
+- Levi and one parent confirm; any change clears confirmations; completion locks the settlement and settles each item exactly once.
+- Corrections, voids and refunds after a settlement flow into the next one; completed settlements are never rewritten.
+- Card statement check for parents: matches, different (e.g. tip), not on statement, missing charges added once and matched to a later receipt.
+- Record Levi's pay (before deduction, amount kept for the family) from the Reconciliation screen.
+- Late receipts for a closed month now count in the current month. Levi can no longer void a parent-approved obligation on his own.
+- 89 new database tests (363 total), 2 API tests, browser run-through.
+
 ## Phase 3 (2026-12-16)
 - Receipt capture: iPhone camera, photo and PDF upload (several files can be pages of one receipt), and entry without a receipt.
 - Captures are kept on the phone first and uploaded with retries, so a dropped connection loses nothing and never duplicates.

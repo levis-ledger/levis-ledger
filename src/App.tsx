@@ -7,6 +7,7 @@ import { Activity } from './screens/Activity'
 import { ExpenseForm } from './screens/ExpenseForm'
 import { Home } from './screens/Home'
 import { ReceiptReview } from './screens/ReceiptReview'
+import { Reconciliation } from './screens/Reconciliation'
 import { Setup } from './screens/Setup'
 import { SignIn } from './screens/SignIn'
 
@@ -88,6 +89,8 @@ export default function App() {
     body = <Home refs={refs} tick={tick} refresh={changed} onOpen={(id) => setView({ kind: 'receipt', id })} onManual={() => setView({ kind: 'manual' })} />
   } else if (tab === 'Activity') {
     body = <Activity refs={refs} isParent={isParent} onChanged={changed} onOpenReceipt={(id) => setView({ kind: 'receipt', id })} />
+  } else if (tab === 'Reconciliation') {
+    body = <Reconciliation refs={refs} isParent={isParent} onChanged={changed} />
   } else {
     body = <p className="placeholder">This section arrives in a later phase.</p>
   }

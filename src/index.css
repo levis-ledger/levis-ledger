@@ -90,3 +90,15 @@ table.items select { min-height: 36px; }
 .txns .sub { color: var(--muted); font-size: .85rem; }
 .txns ul.lines { margin: 4px 0; padding-left: 18px; font-size: .9rem; }
 .back { padding-left: 0; }
+/* Phase 4: reconciliation */
+.card { background: var(--card); border-radius: 12px; padding: 12px 14px; }
+.card .txns > li { background: var(--bg); }
+dl.nums { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 8px 0; }
+dl.nums dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.recon h3 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.recon h4 { margin: 14px 0 6px; font-size: .95rem; }
+ul.plain { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 4px; font-size: .9rem; }
+form.pay { display: grid; gap: 10px; }
+.st-complete, .st-ready { background: #dcfce7; color: #14532d; }
+.st-pending_approvals, .st-pending_parent, .st-pending_levi, .st-partial { background: #fef3c7; color: #78350f; }
+.st-needs_attention { background: #fee2e2; color: #7f1d1d; }
