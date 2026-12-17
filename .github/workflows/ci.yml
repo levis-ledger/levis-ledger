@@ -22,7 +22,7 @@ jobs:
       - run: npx tsc -b
       - run: npx oxlint
       - name: Start local Supabase (disposable)
-        run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit
+        run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor,mailpit
       - name: Database security tests
         run: npx supabase test db
       - name: Unit and API tests

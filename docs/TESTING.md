@@ -3,7 +3,7 @@
 All tests run against a **disposable local Supabase** (Docker). They never touch the production project.
 
 ```bash
-npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit
+npx supabase start -x studio,imgproxy,logflare,vector,supavisor,mailpit
 npm run test:db                     # database access-control tests (pgTAP)
 eval "$(npx supabase status -o env | grep -E '^(ANON_KEY|SERVICE_ROLE_KEY|API_URL)=')"
 LOCAL_SUPABASE_URL=$API_URL LOCAL_SUPABASE_ANON_KEY=$ANON_KEY LOCAL_SUPABASE_SERVICE_KEY=$SERVICE_ROLE_KEY npm test
@@ -92,3 +92,13 @@ API test `tests/reconciliation.test.ts` runs the same flow over HTTP. **Browser 
 App tests `src/lib/reports.test.ts`: month arithmetic (year ends, leap years), chart shaping, CSV quoting and formula-injection guard, report contents (parts, totals, missing receipts, balances), PDF-safe text, a real PDF with a receipt page and a missing-file fallback, CSV exports. API test `tests/reports.test.ts`: a new expense appears once; Levi and a parent see identical figures; outsiders/anonymous refused; every exported table readable.
 
 **Browser run-through** (Playwright against the local stack, six months of seeded activity and one photographed receipt): Levi on an iPhone-size screen in light mode sees the dashboard, sets aside $25 into a fund and records a friend's $5 repayment from the screens, opens charts. Jeff on a Mac-size screen in dark mode sees 4 approvals waiting, hovers a chart, downloads the monthly PDF (3 pages, the receipt photo on its own page), the four CSV files and the full JSON export; the Savings tab shows him no edit buttons. No console errors.
+
+
+## Phase 6 coverage (spec §29 phase 6 gate: simulated failures recover or escalate)
+`supabase/tests/006_operations.test.sql` (79 checks): ops schema and server-only functions closed to the app; notification triggers (rejection, correction, one approval note a day, settlement started and "your turn"); parents not told about each expense; reminders (night quiet, weekly once, Levi's chosen day, month end, parents on the 1st, budget 90 % once); daily checks (missing receipt file is critical, repeats bump one alert, alert contact, stale Gmail job and its recovery, overdue backup); job failures (2 quiet, 3 alert, success clears, failed backup check urgent at once); watchdog email once a day; push results (sent, gone device switched off, backoff, give up after 4, no devices); connection key parent-only and audited; email intake rules (family only, email folder only, repeat recognised, duplicate file, daily limit); Drive copy fingerprint refused on mismatch; backup holds the ledger and no secrets.
+
+`tests/operations.test.ts` (16 cases) runs the real `apps-script/Code.js` in Node with stand-ins for Gmail, Drive, Mail and triggers (`tests/appsScriptHarness.ts`) against the real Edge Functions and database: key refused/accepted; forwarded PDF, email-as-PDF (tracker picture, script and link removed), stranger, fake PDF, tiny logo, own mail; same receipt again; network outage then retry with nothing doubled; server failing 3 runs in a row then recovering; weekly backup with every file verified; a corrupted Drive copy refused with an urgent alert; watchdog email once a day; app website down; database unreachable (silent first hour, one email with the restore link, "back to normal"); push key, subscriptions owner-only, undeliverable push retried with backoff; pg_cron reaching the push function with the Vault key; **restore test**: wipe all tables, restore from the Drive backup, put back a deleted receipt file from the Drive copies, every table checksum and balance matches; a non-local database is refused.
+
+`tests/webpush.test.ts` (4): our push encryption decrypts with an independent RFC 8291 implementation; the VAPID signature verifies; standard headers; https only.
+
+**Browser run-through:** Levi (iPhone size) opens a notification link to the Notifications list; Jeff (Mac size) sees System health with an open alert and creates the connection key (shown once). Not testable here: a real push arriving on an iPhone (needs Apple's push service) and the real Google Apps Script; both are checked at go-live.

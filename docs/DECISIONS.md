@@ -2,6 +2,15 @@
 
 Newest first.
 
+## D-012 (2026-12-17, for Jeff's skim): Phase 6 operations choices
+- **Email intake** accepts only emails sent from a family member's login address; the receipt belongs to whoever forwarded it. Each PDF or picture attachment is its own receipt; an email without one is saved as a PDF of the email (pictures, links and scripts stripped first). Limit 60 a day. Emails are labelled, never deleted.
+- **Notifications:** Levi weekly (Sunday by default, his choice) if receipts wait, month end (3 days before, his choice), parent corrections, rejections, approvals (one a day), settlement steps, budget at 75/90/100 %. Parents: one approval reminder on the 1st, settlement steps, system problems. No pushes 9 PM–8 AM Eastern. Everything also shows in the app.
+- **System alerts** go to every parent's phone until an alert contact is set (planned: Jeff), and by email to ALERT_EMAIL from levisledger@gmail.com.
+- **Backups are kept forever** instead of the spec's 8 weekly / 24 monthly, because they're tiny and no-deletion is the standing rule. Revisit at 70 % Drive use.
+- **Receipt copies in Drive double as the D-006 archive.** Removing originals from Supabase is still not built and stays off until Jeff approves.
+- **Optional Mac AI worker (D-005) is not part of this phase.** Free OCR and manual review cover everything; it can be added later if real receipts need it.
+- Connection keys are made in the app by a parent and pasted into the Apps Script by Jeff; no key passes through chat. The pg_cron key lives only in Supabase Vault; the push key pair is created by the server and never leaves it.
+
 
 ## D-011 (2026-12-17, for Jeff's skim): Phase 5 reporting choices
 - Charts and the monthly report include items waiting for approval (labelled) and leave out rejected and voided ones (FINANCIAL_MODEL §15).

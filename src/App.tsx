@@ -8,17 +8,19 @@ import { AddMore } from './screens/AddMore'
 import { Dashboard, type Go } from './screens/Dashboard'
 import { ExpenseForm } from './screens/ExpenseForm'
 import { Home } from './screens/Home'
+import { Notifications, unreadCount } from './screens/Notifications'
 import { ReceiptReview } from './screens/ReceiptReview'
 import { Reconciliation } from './screens/Reconciliation'
 import { Reports } from './screens/Reports'
 import { Savings } from './screens/Savings'
 import { Setup } from './screens/Setup'
+import { SetupOps } from './screens/SetupOps'
 import { SignIn } from './screens/SignIn'
 
 type Me = { role: 'levi' | 'parent'; display_name: string; parental_access_active: boolean }
 const TABS = ['Home', 'Activity', 'Add', 'Savings', 'Reconciliation'] as const
 type Tab = (typeof TABS)[number]
-type View = { kind: 'tab' } | { kind: 'receipt'; id: string } | { kind: 'manual' } | { kind: 'setup' } | { kind: 'reports' }
+type View = { kind: 'tab' } | { kind: 'receipt'; id: string } | { kind: 'manual' } | { kind: 'setup' } | { kind: 'reports' } | { kind: 'notifications' }
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => loadTheme())
@@ -30,6 +32,20 @@ export default function App() {
   const [tick, setTick] = useState(0)
   const [flash, setFlash] = useState<string | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [unread, setUnread] = useState(0)
+
+  // Links from notifications open the right screen: /?tab=activity, setup, savings, reconcile, notifications.
+  const openLink = useCallback((url: string) => {
+    const t = new URLSearchParams(url.split('?')[1] ?? '').get('tab')
+    const tabs: Record<string, Tab> = { home: 'Home', activity: 'Activity', add: 'Add', savings: 'Savings', reconcile: 'Reconciliation' }
+    if (t === 'setup') setView({ kind: 'setup' })
+    else if (t === 'notifications') setView({ kind: 'notifications' })
+    else { setTab(tabs[t ?? ''] ?? 'Home'); setView({ kind: 'tab' }) }
+    window.scrollTo(0, 0)
+  }, [])
+  useEffect(() => {
+    if (window.location.search) { openLink(window.location.search); window.history.replaceState(null, '', '/') }
+  }, [openLink])
 
   useEffect(() => { applyTheme(theme); saveTheme(theme) }, [theme])
 
@@ -48,6 +64,14 @@ export default function App() {
     loadRefs().then((r) => { setRefs(r); setLoadError(null) }).catch((e) => setLoadError((e as Error).message))
   }, [])
   useEffect(() => { if (me) reloadRefs() }, [me, reloadRefs])
+  useEffect(() => {
+    if (!me) return
+    const check = () => { void unreadCount().then(setUnread) }
+    check()
+    const onVis = () => { if (document.visibilityState === 'visible') check() }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [me, tick, view.kind])
 
   const changed = useCallback(() => { setTick((t) => t + 1); reloadRefs() }, [reloadRefs])
   const back = useCallback((msg?: string) => { setView({ kind: 'tab' }); setFlash(msg ?? null); setTick((t) => t + 1) }, [])
@@ -94,7 +118,10 @@ export default function App() {
       </section>
     )
   } else if (view.kind === 'setup') {
-    body = <><button className="link back" onClick={() => back()}>← Back</button><h2>Setup</h2><Setup refs={refs} onChanged={changed} /></>
+    body = <><button className="link back" onClick={() => back()}>← Back</button><h2>Setup</h2><Setup refs={refs} onChanged={changed} />
+      <section className="setup"><SetupOps isParent={isParent} /></section></>
+  } else if (view.kind === 'notifications') {
+    body = <><button className="link back" onClick={() => back()}>← Back</button><h2>Notifications</h2><Notifications onOpen={openLink} /></>
   } else if (view.kind === 'reports') {
     body = <><button className="link back" onClick={() => back()}>← Back</button><h2>Charts and reports</h2><Reports refs={refs} /></>
   } else if (tab === 'Home' || tab === 'Add') {
@@ -115,6 +142,8 @@ export default function App() {
       <header>
         <h1>Levi's Ledger</h1>
         <span className="who">{me.display_name}{isParent ? ' · Parent' : ''}</span>
+        <button className="link" onClick={() => { setUnread(0); setView({ kind: 'notifications' }) }}
+                aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}>Notifications{unread ? ` (${unread})` : ''}</button>
         <button className="link" onClick={() => go('Reports')}>Reports</button>
         <button className="link" onClick={() => setView({ kind: 'setup' })}>Setup</button>
         {toggle}

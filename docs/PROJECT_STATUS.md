@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 5 (dashboards, charts, reports, export) live 2026-12-17; family acceptance of the Phase 5 gate pending. Next: Phase 6 (Gmail intake, push notifications, reminders, monitoring, backups). Phase 4 is live. Real-receipt check (Phase 3) deferred: Levi will try real receipts himself.
+**Phase:** 6 (email intake, notifications, monitoring, backups) built and tested locally 2026-12-17, PR open, awaiting Jeff's go-ahead to apply. Phase 5 live; family acceptance of the Phase 5 gate pending. Phase 4 is live. Real-receipt check (Phase 3) deferred: Levi will try real receipts himself.
 **Last updated:** 2026-12-17
 
 ## Done
@@ -50,11 +50,19 @@
 - PR #10 merged 2026-12-17 (Jeff approved). Migration `reports` applied to `gvtvitcckqupzvgztjua` (ref verified first). Post-check: both functions byte-identical to the tested copy, signed-in only (not anonymous); 31 public tables, all with RLS. Security advisor: no new notices (the new functions run with the caller's own permissions).
 - Gate still to confirm by the family: Levi does a week of daily use (receipts, budget, a fund) and the family runs one month-end (settlement, monthly PDF) on their own devices.
 
+## Phase 6 progress
+- Migration `operations` (`supabase/migrations/20261221000000_operations.sql`, additive): `ops` schema (jobs, heartbeats, alerts, keys, Drive copies, email log), notifications and push subscriptions, reminder and health-check functions, pg_cron schedules. No money rule changes. Choices: D-012.
+- Edge Functions `ops` (Apps Script door) and `push` (Web Push); Apps Script `apps-script/Code.js`; restore script `scripts/restore-test.mjs`. How it runs and how to set it up: `OPERATIONS.md`. Backups and recovery: `BACKUP_AND_RECOVERY.md`.
+- Screens: Notifications (header), Setup › Notifications and System health (connection key for parents).
+- Tests: 463 database tests, 76 app/API tests, including simulated failures and a full restore (`TESTING.md`).
+- To go live: apply the migration, deploy the two functions, set `ops.config functions_url` (Claude); create the key and set up the Apps Script in levisledger@gmail.com (Jeff, `OPERATIONS.md` §3); turn on notifications on each phone.
+- Gate still to confirm live: a real forwarded receipt arrives, a real push reaches an iPhone, the first weekly backup lands in Drive.
+- Not in Phase 6: the optional Mac AI worker (D-005, D-012), removing archived originals from Supabase (D-006, off).
+
 ## Deferred blockers
 - None. (Gmail SMTP was set up 2026-12-16; D-008 resolved.)
 
 ## Not needed until later
-- Apps Script consent in levisledger@gmail.com (Phase 6).
 - Onboarding facts: login emails, card nickname mapping, age-18 date, opening balances (Phase 7, see `FINANCIAL_MODEL.md` §11).
 
 ## Risks
