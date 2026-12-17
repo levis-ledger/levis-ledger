@@ -44,6 +44,8 @@ function ocrWorker(): Promise<Worker> {
     workerError = null
     const w = await createWorker('eng', 1, {
       workerPath: base + 'worker.min.js', corePath: base, langPath: base.replace(/\/$/, ''), gzip: true,
+      // Load the reader straight from this site: the site's security rules (vercel.json) refuse blob: workers.
+      workerBlobURL: false,
       logger: (m) => { const step = STEP[m.status]; if (step) say(`${step}${m.progress > 0 && m.progress < 1 ? ` ${Math.round(m.progress * 100)}%` : ''}…`) },
       errorHandler: (e: unknown) => { workerError = String((e as Error)?.message ?? e).slice(0, 200) },
     })
@@ -103,6 +105,16 @@ async function ocrCanvas(c: HTMLCanvasElement): Promise<{ text: string; confiden
     resetWorker()
     throw e
   }
+}
+
+/** A readable message from anything thrown (the reader can reject with plain text, an event or nothing at all). */
+export function errorText(e: unknown): string {
+  if (e instanceof Error && e.message) return e.message
+  if (typeof e === 'string' && e.trim()) return e.trim().slice(0, 300)
+  const m = (e as { message?: unknown } | null)?.message
+  if (typeof m === 'string' && m) return m.slice(0, 300)
+  if (e && typeof e === 'object' && 'type' in e) return `reader error (${String((e as { type: unknown }).type)})${workerError ? `: ${workerError}` : ''}`
+  return workerError ? `reader error: ${workerError}` : 'Could not be read (no reason given). Try again, or enter it by hand.'
 }
 
 /** Rebuild lines from a PDF page's positioned text pieces. */
@@ -187,8 +199,11 @@ export async function readReceipt(receiptId: string, files: ReceiptFile[], rules
     const res = await rpc.saveExtraction(receiptId, tier, engine, text.slice(0, 30000), confN ? Math.round(confSum / confN) : null, fields)
     return res.status
   } catch (e) {
-    const msg = (e as Error).message || 'could not be read'
-    try { await rpc.fail(receiptId, msg) } catch { /* already finished elsewhere */ }
+    const msg = errorText(e)
+    try { await rpc.fail(receiptId, msg) } catch (f) {
+      // The failure could not be recorded: say so on screen instead of silently going back to "Read it now".
+      throw new Error(`${msg} (and it could not be saved: ${errorText(f)})`)
+    }
     return 'failed'
   } finally {
     progress = null

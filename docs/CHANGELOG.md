@@ -1,6 +1,7 @@
 # Changelog
 
 ## Phase 7 (2026-12-17, in progress)
+- Fix: receipt reading never worked on the live site. The site's security header blocked the reader (it started from a blob: address and compiled WebAssembly, both refused), and the resulting error had no message, so the app crashed while recording it and silently went back to "Read it now". The reader now loads straight from the site, the header allows WebAssembly only ('wasm-unsafe-eval', not general eval), any reading error is shown right under the button, and an error that can't be saved is shown instead of hidden. Local tests now serve the app with the live header.
 - Fix: receipt reading stalled on iPhone at "Preparing the photo". Photos are now opened with the phone's ordinary image decoder instead of createImageBitmap, and the button shows two more steps ("Cleaning up the photo", "Loading the reader").
 - Receipt reading shows its progress on the button ("Getting the photo", "Loading the reader 40%", "Reading 70%"), names the step and any reader error if it stops, and uses smaller images (2000 px) to save iPhone memory. Diagnosing readings that stall on Jeff's iPhone.
 - Fix: "Read it now" did nothing when an earlier reading had stalled (for example the app was closed mid-read): the receipt stayed "Being read" for 10 minutes and the button was silently refused. Tapping it now always starts a fresh reading. Every reading step also has a time limit, so a stall ends with "could not be read" and a reason instead of hanging, and Home retries stalled readings after 10 minutes.
