@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 7 (2026-12-17, in progress)
+- Fix: four settings switches failed on the live server ("UPDATE requires a WHERE clause"): Levi's reminder choices, keeping parents' access after 18, which expenses need approval, and whether investments count. Supabase refuses updates without a WHERE clause for app requests; the database tests run without that guard, so they missed it. Migration `settings_fix` adds the clause; nothing else changes.
+- Setup › Getting started: starting amounts owed between Levi and his parents (Levi's wait for a parent), starting amounts friends owe, whether investments count toward the savings target (parents set it), and the turning-18 date with Levi's "keep Mom and Dad's access" button.
+- Cards: the list shows each card's type, the type must be chosen (it used to default to Levi's debit card), and a nickname can be pointed at a different card.
+- 7 new API tests (83 app/API total) covering onboarding and every settings switch through the real API. 463 database tests unchanged.
+
 ## Phase 6 (2026-12-17)
 - Email receipts: forward to levisledger@gmail.com; a Google Apps Script brings PDFs, pictures, or the email itself into the inbox every 15 minutes. Only family senders; duplicates caught; outages retried.
 - Notifications: in-app list with unread count, phone and Mac push (standard Web Push, no paid service), reminders and event messages (D-012), "send me a test", Levi's reminder choices.

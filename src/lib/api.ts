@@ -128,6 +128,7 @@ export const rpc = {
   addAccount: async (kind: string, label: string, last4: string | null) =>
     check(await supabase.rpc('add_payment_account', { p_kind: kind, p_label: label, p_last4: last4 })) as number,
   addMethod: async (nickname: string, account: number) => check(await supabase.rpc('add_payment_method', { p_nickname: nickname, p_account: account })) as number,
+  mapMethod: async (method: number, account: number) => { check(await supabase.rpc('map_payment_method', { p_method: method, p_account: account })) },
   addFriend: async (name: string) => check(await supabase.rpc('add_friend', { p_name: name })) as number,
   setMerchantRule: async (merchant: string, name: string, category: number) =>
     { check(await supabase.rpc('set_merchant_rule', { p_merchant: merchant, p_display_name: name, p_category: category })) },

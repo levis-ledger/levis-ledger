@@ -1,6 +1,6 @@
 # Project status
 
-**Phase:** 6 (email intake, notifications, monitoring, backups) live on the server 2026-12-17; waiting on Jeff's Google Apps Script setup (`OPERATIONS.md` §3) and turning on notifications per phone. Phase 5 live; family acceptance of the Phase 5 gate pending. Phase 4 is live. Real-receipt check (Phase 3) deferred: Levi will try real receipts himself.
+**Phase:** 7 (production and family acceptance) started 2026-12-17. Phases 1 to 6 are live. Onboarding answers from Jeff received 2026-12-17 (see Phase 7 progress). Waiting on Jeff's approval of the settings fix and Getting started screen.
 **Last updated:** 2026-12-17
 
 ## Done
@@ -62,11 +62,20 @@
 - Gate still to confirm live: a real forwarded receipt arrives, a real push reaches an iPhone, the first weekly backup lands in Drive.
 - Not in Phase 6: the optional Mac AI worker (D-005, D-012), removing archived originals from Supabase (D-006, off).
 
+## Phase 7 progress
+- Free-tier terms re-verified 2026-12-17 (`ARCHITECTURE.md`): unchanged, still $0.
+- Security review of the live project (2026-12-17): every public table has RLS, no public storage buckets, 3 active members (2 parents, Levi), the security advisor shows only the by-design notices already recorded. `rls_auto_enable` is now also flagged for anonymous users; it is Supabase's event-trigger helper and can't run through the API, so it stays accepted. "Leaked password protection" doesn't apply (email codes only).
+- Found and fixed (migration `settings_fix`): four settings switches failed through the app because Supabase blocks updates without a WHERE clause.
+- Onboarding screen: Setup › Getting started (starting family and friend balances, investments choice, turning 18). Card type now shown and must be chosen.
+- Jeff's onboarding answers (2026-12-17), recorded in `FINANCIAL_MODEL.md` §11: "Physical" = a physical card the parents supplied, "Digital" = a tap-to-pay card on Levi's phone; parents pay both bills and Valerie reconciles what Levi owes (both are Mom and Dad's credit card in the app). Investments count toward the savings target. Age-18 date 2028-05-10. Levi enters his own starting amounts (he has started).
+- Applied to the live data 2026-12-17 (no purchases existed yet): the "Physical card" account ("Parents visa") was saved as Levi's debit card and is now Mom and Dad's credit card; age-18 date set to 2028-05-10; investments count. Levi adds "Digital" himself (same type, or the same card if it's on the same bill).
+- Still to do: apply the fix, Levi finishes his data, iPhone and Mac check, real transactions, one month-end settlement, restore test from a real weekly backup, sign-off from Jeff and Levi.
+
 ## Deferred blockers
 - None. (Gmail SMTP was set up 2026-12-16; D-008 resolved.)
 
 ## Not needed until later
-- Onboarding facts: login emails, card nickname mapping, age-18 date, opening balances (Phase 7, see `FINANCIAL_MODEL.md` §11).
+- Onboarding facts: answered 2026-12-17 (see Phase 7 progress).
 
 ## Risks
 | Risk | Mitigation |
