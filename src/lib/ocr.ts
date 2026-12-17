@@ -7,6 +7,24 @@ import { PARSER_VERSION, parseReceiptText, type ReceiptFields } from './receiptP
 
 let worker: Promise<Worker> | null = null
 const MAX_OCR_SIDE = 2400
+// A reading must never hang silently (a phone can stall loading the reader or reading a large photo). Each step gets
+// a time limit; when it runs out the receipt is marked "could not be read" with the step named, so the person can try
+// again or type it in, and the next attempt starts a fresh reader.
+const LOAD_LIMIT_MS = 60_000
+const PAGE_LIMIT_MS = 90_000
+
+function limit<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(`Reading stopped: ${what} took too long. Try again on Wi-Fi, or enter it by hand.`)), ms)
+    p.then((v) => { clearTimeout(t); resolve(v) }, (e) => { clearTimeout(t); reject(e) })
+  })
+}
+
+function resetWorker() {
+  const w = worker
+  worker = null
+  void w?.then((x) => x.terminate()).catch(() => undefined)
+}
 
 function ocrWorker(): Promise<Worker> {
   worker ??= (async () => {
@@ -33,9 +51,14 @@ async function canvasFromBitmap(src: ImageBitmap | HTMLCanvasElement): Promise<H
 }
 
 async function ocrCanvas(c: HTMLCanvasElement): Promise<{ text: string; confidence: number }> {
-  const w = await ocrWorker()
-  const { data } = await w.recognize(c)
-  return { text: data.text, confidence: Math.round(data.confidence) }
+  try {
+    const w = await limit(ocrWorker(), LOAD_LIMIT_MS, 'loading the receipt reader')
+    const { data } = await limit(w.recognize(c), PAGE_LIMIT_MS, 'reading the photo')
+    return { text: data.text, confidence: Math.round(data.confidence) }
+  } catch (e) {
+    resetWorker()
+    throw e
+  }
 }
 
 /** Rebuild lines from a PDF page's positioned text pieces. */
@@ -93,14 +116,15 @@ export async function readReceipt(receiptId: string, files: ReceiptFile[], rules
   try {
     let text = '', confSum = 0, confN = 0
     let tier: 'ocr' | 'pdf_text' = 'ocr'
+    if (files.length === 0) throw new Error('This receipt has no photo or PDF yet. Enter it by hand.')
     for (const f of files) {
-      const blob = await downloadFile(f.storage_path)
+      const blob = await limit(downloadFile(f.storage_path), LOAD_LIMIT_MS, 'downloading the photo')
       if (f.mime === 'application/pdf') {
         const r = await readPdf(blob)
         text += r.text + '\n'; tier = r.tier
         if (r.confidence != null) { confSum += r.confidence; confN++ }
       } else {
-        const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' })
+        const bmp = await limit(createImageBitmap(blob, { imageOrientation: 'from-image' }), LOAD_LIMIT_MS, 'opening the photo')
         const r = await ocrCanvas(await canvasFromBitmap(bmp))
         bmp.close()
         text += r.text + '\n'; confSum += r.confidence; confN++

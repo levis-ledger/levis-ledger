@@ -36,7 +36,8 @@ export function Home({ refs, refresh, onOpen, onManual, tick }: {
     if (busyReading.current) return
     busyReading.current = true
     try {
-      for (const r of list.filter((x) => x.status === 'queued' || x.status === 'received')) {
+      // 'processing' is retried only once its 10-minute lease has run out (an earlier reading stalled); claim refuses otherwise.
+      for (const r of list.filter((x) => x.status === 'queued' || x.status === 'received' || x.status === 'processing')) {
         setReading(r.id)
         const { files } = await loadReceipt(r.id)
         await readReceipt(r.id, files, refs.rules)
