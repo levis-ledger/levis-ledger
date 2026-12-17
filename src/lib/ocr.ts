@@ -54,16 +54,44 @@ function ocrWorker(): Promise<Worker> {
   return worker
 }
 
-async function canvasFromBitmap(src: ImageBitmap | HTMLCanvasElement): Promise<HTMLCanvasElement> {
+const pause = () => new Promise<void>((r) => setTimeout(r, 30))   // let the screen show the latest step
+
+async function canvasFromBitmap(src: CanvasImageSource & { width: number; height: number }): Promise<HTMLCanvasElement> {
   const scale = Math.min(1, MAX_OCR_SIDE / Math.max(src.width, src.height))
   const c = document.createElement('canvas')
-  c.width = Math.round(src.width * scale); c.height = Math.round(src.height * scale)
+  c.width = Math.max(1, Math.round(src.width * scale)); c.height = Math.max(1, Math.round(src.height * scale))
   const ctx = c.getContext('2d', { willReadFrequently: true })!
   ctx.drawImage(src, 0, 0, c.width, c.height)
+  say('Cleaning up the photo…')
+  await pause()
   const img = ctx.getImageData(0, 0, c.width, c.height)
   const prepared = prepareForOcr(toGray(img.data, c.width, c.height), c.width, c.height)
   ctx.putImageData(new ImageData(grayToRgba(prepared) as Uint8ClampedArray<ArrayBuffer>, c.width, c.height), 0, 0)
   return c
+}
+
+/**
+ * Open a photo as an <img>. iPhone Safari can stall on createImageBitmap, so the ordinary image decoder is used; it
+ * also turns the photo the right way up from its camera data.
+ */
+async function openPhoto(blob: Blob, mime: string): Promise<HTMLCanvasElement> {
+  // A downloaded file may arrive without its type; give it the stored one so the phone knows how to decode it.
+  const url = URL.createObjectURL(blob.type.startsWith('image/') ? blob : new Blob([blob], { type: mime || 'image/jpeg' }))
+  try {
+    const img = new Image()
+    img.decoding = 'async'
+    const loaded = new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve()
+      img.onerror = () => reject(new Error('This photo could not be opened. Try a JPEG or PNG photo, or enter it by hand.'))
+    })
+    img.src = url
+    await limit(loaded, LOAD_LIMIT_MS, 'opening the photo')
+    const w = img.naturalWidth, h = img.naturalHeight
+    if (!w || !h) throw new Error('This photo could not be opened. Try a JPEG or PNG photo, or enter it by hand.')
+    return await canvasFromBitmap(Object.assign(img, { width: w, height: h }))
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }
 
 async function ocrCanvas(c: HTMLCanvasElement): Promise<{ text: string; confidence: number }> {
@@ -144,9 +172,11 @@ export async function readReceipt(receiptId: string, files: ReceiptFile[], rules
         if (r.confidence != null) { confSum += r.confidence; confN++ }
       } else {
         say('Preparing the photo…')
-        const bmp = await limit(createImageBitmap(blob, { imageOrientation: 'from-image' }), LOAD_LIMIT_MS, 'opening the photo')
-        const r = await ocrCanvas(await canvasFromBitmap(bmp))
-        bmp.close()
+        await pause()
+        const c = await openPhoto(blob, f.mime)
+        say('Loading the reader…')
+        await pause()
+        const r = await ocrCanvas(c)
         text += r.text + '\n'; confSum += r.confidence; confN++
       }
     }
