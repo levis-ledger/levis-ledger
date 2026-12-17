@@ -166,3 +166,10 @@ td.num { text-align: right; }
 @media (forced-colors: active) {
   .bar.s1, .bar.s2, ul.hbars .fill, .progress > span:first-child { fill: CanvasText; background: CanvasText; }
 }
+
+/* Phase 6: notifications list, system alerts */
+.notes, .alerts { list-style: none; padding: 0; }
+.notes li, .alerts li { padding: .6rem 0; border-bottom: 1px solid var(--border, #ddd); }
+.notes li.unread strong::before { content: "● "; color: var(--accent); }
+.notes .sub, .alerts .sub { color: var(--muted); font-size: .85rem; }
+.keybox { border: 1px solid var(--border, #ddd); padding: .75rem; border-radius: 8px; margin: .5rem 0; }

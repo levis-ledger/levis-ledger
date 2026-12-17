@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 6 (2026-12-17)
+- Email receipts: forward to levisledger@gmail.com; a Google Apps Script brings PDFs, pictures, or the email itself into the inbox every 15 minutes. Only family senders; duplicates caught; outages retried.
+- Notifications: in-app list with unread count, phone and Mac push (standard Web Push, no paid service), reminders and event messages (D-012), "send me a test", Levi's reminder choices.
+- Monitoring: daily health and integrity checks, alerts (warning/critical, no repeats), hourly watchdog emails, Supabase and Google watching each other. Setup › System health shows it all.
+- Backups: weekly verified snapshot and receipt copies to Google Drive, monthly export, manifest with checksums, restore script with proof of matching books.
+- 79 new database tests (463 total), 20 new app/API tests (76 total), including simulated outages, a corrupted Drive copy, an unreachable database, and a full wipe-and-restore.
+
 ## Phase 5 (2026-12-17)
 - Home dashboard for Levi: available this month, this week's amount, owed each way, savings toward the target, receipts to process, recent activity. Parents also see what waits for their approval and the current settlement.
 - Savings tab: set the monthly budget (including a partial first month), close a month (choose savings or funds; the rest carries), planned funds (create, set aside, release, move, close), savings goals and investments (add, take out, move), change the savings percentage. Parents can view; only Levi changes them.

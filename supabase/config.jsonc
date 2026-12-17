@@ -449,6 +449,13 @@
     }
   },
 
+  // Edge Functions check their own callers: `ops` needs the Apps Script connection key, `push` needs a signed-in
+  // family member or the pg_cron key. Gateway JWT checks are off so Apps Script and pg_cron can call them.
+  "functions": {
+    "ops": { "verify_jwt": false },
+    "push": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

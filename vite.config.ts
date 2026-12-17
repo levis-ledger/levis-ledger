@@ -35,6 +35,8 @@ export default defineConfig({
         // Never cache API or auth responses; only the app shell.
         navigateFallbackDenylist: [/^\/auth/, /^\/rest/, /^\/storage/],
         runtimeCaching: [],
+        // Phone notifications: show pushes and open the app when one is tapped (public/push-sw.js).
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

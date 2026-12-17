@@ -70,6 +70,9 @@ Supabase pauses free projects after 7 days without activity. Mitigation:
 - Tier 2 rules: `src/lib/receiptParse.ts` (pure, unit-tested) plus store rules in `merchant_rules`.
 - Reading happens while the app is open, one receipt at a time, with a 10-minute claim so two devices don't read the same receipt. Results go to `save_extraction`, which re-checks the arithmetic in Postgres.
 
+## 5b. Operations as built (Phase 6)
+See `OPERATIONS.md`. Apps Script talks only to the `ops` Edge Function with a connection key; pg_cron runs reminders and health checks inside Postgres and calls the `push` Edge Function through pg_net with a key kept in Vault. Web Push is implemented directly on WebCrypto (`supabase/functions/_shared/webpush.ts`), so there are no libraries to download at run time.
+
 ## 6. Development and testing environment
 
 | Where | What is available | Use |
