@@ -1,6 +1,7 @@
 # Changelog
 
 ## Phase 7 (2026-12-17, in progress)
+- Fix: receipt reading stalled on iPhone at "Preparing the photo". Photos are now opened with the phone's ordinary image decoder instead of createImageBitmap, and the button shows two more steps ("Cleaning up the photo", "Loading the reader").
 - Receipt reading shows its progress on the button ("Getting the photo", "Loading the reader 40%", "Reading 70%"), names the step and any reader error if it stops, and uses smaller images (2000 px) to save iPhone memory. Diagnosing readings that stall on Jeff's iPhone.
 - Fix: "Read it now" did nothing when an earlier reading had stalled (for example the app was closed mid-read): the receipt stayed "Being read" for 10 minutes and the button was silently refused. Tapping it now always starts a fresh reading. Every reading step also has a time limit, so a stall ends with "could not be read" and a reason instead of hanging, and Home retries stalled readings after 10 minutes.
 - 1/3rd Monthly Savings (D-013, FINANCIAL_MODEL §16): a third of each month's budget is set aside when the budget is entered. Home shows it next to Available; the Savings tab shows it with a Move button (to Available, a planned fund, long-term savings or an investment). Levi decides; no parent approval. A month can't be closed until it's empty. Migration `monthly_hold` (additive).
