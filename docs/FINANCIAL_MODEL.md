@@ -182,3 +182,8 @@ Jeff asked that one third of each month's budget be set aside as soon as the bud
 5. **Month end.** A month can't be closed while anything is left in the hold: Levi first moves it (Available, a fund, savings or investments). Nothing is moved automatically.
 6. **Which months.** Every month whose budget is set from now on, plus any month that was open when this started (December 2026). Closed months are unchanged. A parent can't turn it off in the app yet; that would be a small change if wanted.
 7. **Not a bank balance.** Like the rest of the budget, the hold is a plan for money, not a separate account.
+
+## 17. Item allocations (Phase 7, requested by Jeff 2026-12-19; D-014)
+- `allocation_lines.items` (optional) records the receipt items given to a line: description (up to 120 characters), price in cents, quantity. `post_expense` stores it; malformed entries are dropped and lists are capped at 200 items.
+- It is a record for the parents' approval check only. No rule reads it: amounts, approvals, balances, budgets, settlements and reports come from `amount_cents` and `bearer` exactly as before. A line's amount includes its share of tax, tip, fees and discount, so it can differ from the sum of its item prices.
+- Like every allocation line, it can't be edited after saving; a mistake is fixed with a correction.

@@ -1,7 +1,7 @@
 // The one form for confirming a receipt or entering an expense by hand (spec §12 manual entry, §16 splitting).
 // It only prepares a proposal; the database checks the money rules when it is saved.
 import { useMemo, useState } from 'react'
-import { findRule, today, type Bearer, type Expense, type ExpenseLine, type Refs } from '../lib/api'
+import { findRule, today, type Bearer, type Expense, type ExpenseLine, type LineItem, type Refs } from '../lib/api'
 import { centsToInput, formatCents, parseCents, splitByWeights, splitEqual, splitReceipt } from '../lib/money'
 import type { ParsedItem } from '../lib/receiptParse'
 
@@ -100,6 +100,13 @@ export function ExpenseForm({ refs, start, isParent, submitLabel, onSubmit }: {
     setMode(m)
   }
 
+  // Which receipt items went to part i, so parents can check the split when they approve (D-014).
+  function itemsFor(i: number): LineItem[] | undefined {
+    if (!items.length || (mode !== 'single' && mode !== 'items')) return undefined
+    const mine = items.filter((_, ii) => mode === 'single' || assign[ii] === i)
+    return mine.length ? mine.map((it) => ({ description: it.description, amount_cents: it.amount_cents, quantity: it.quantity })) : undefined
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
@@ -117,7 +124,7 @@ export function ExpenseForm({ refs, start, isParent, submitLabel, onSubmit }: {
       lines.push({ amount_cents: a, bearer: p.bearer, category_id: Number(p.categoryId),
         friend_id: p.bearer.startsWith('friend') && p.friendId ? Number(p.friendId) : null,
         fund_id: p.fundId && (p.bearer === 'levi' || p.bearer === 'friend_treated') ? Number(p.fundId) : null,
-        description: shown.length > 1 ? p.label : undefined })
+        description: shown.length > 1 ? p.label : undefined, items: itemsFor(i) })
     }
     if (left !== 0) return setError(`The parts must add up to ${formatCents(final)}. ${left! > 0 ? `${formatCents(left!)} is not assigned yet.` : `They are ${formatCents(-left!)} over.`}`)
     const noteParts = [notes.trim(), tip ? `Tip added: ${formatCents(tip)}` : '', start.total_cents != null && total !== start.total_cents ? `Receipt total read as ${formatCents(start.total_cents)}, corrected to ${formatCents(total!)}` : '']

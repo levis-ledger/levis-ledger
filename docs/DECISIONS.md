@@ -2,6 +2,11 @@
 
 Newest first.
 
+## D-014 (2026-12-19, requested by Jeff): Parents see item allocations when approving
+- Jeff: "In the waiting for approval section the parents need to see what items were allocated to whom in order to ensure that the items were allocated to the proper bearer."
+- When a receipt is split "By item", each part now keeps the list of receipt items given to it (and "All one" keeps the whole list). Parents see these under each part in a separate "Waiting for your approval" box, with who bears it shown first and the parents' share marked.
+- Display only: the items never change an amount, balance, approval or budget rule. Older expenses, manual entries and Equal/Amounts splits have no item list; the box says so and links the receipt. Rules: `FINANCIAL_MODEL.md` §17.
+
 ## D-013 (2026-12-17, requested by Jeff): 1/3rd Monthly Savings
 - One third of each month's budget is held aside the moment the budget is entered and shown on Home and in the Savings tab as "1/3rd Monthly Savings". Levi moves it, whenever he likes and without parent approval, to Available, a planned fund, long-term savings or an investment (Jeff: "he is responsible enough to manage his own funds"). Rules: `FINANCIAL_MODEL.md` §16.
 - Choices made to keep it simple and safe: only the monthly budget is held (not gifts or carryforward); a month can't be closed until the hold is empty; moves into savings or investments count toward the 33% target; nothing moves automatically.
