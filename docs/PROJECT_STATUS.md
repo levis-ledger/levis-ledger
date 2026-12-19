@@ -74,6 +74,7 @@
 - Cash purchases Levi pays for the parents: already supported (payment type Levi's cash + "Parents cover"); Levi needs to add a Cash option in Setup.
 - Item allocations in the approval queue (D-014, Jeff 2026-12-19): PR #20 merged and migration `line_items` applied 2026-12-19 (Jeff approved via card; ref verified first). Post-check: `post_expense` and `app.clean_line_items` byte-identical to the tested copy; permissions unchanged; every public table has RLS.
 - Correct screen keeps saved choices (Jeff 2026-12-19). Confirmed with Jeff: one parent's approval is enough (already how it works; FINANCIAL_MODEL §12.3).
+- Today's spending amount (D-015, Jeff 2026-12-19): Home and Savings show "Today you can spend" (even daily pace for the rest of the month, minus today's spending; overspending shown separately). The weekly figure is relabelled "Next 7 days" because it is a rolling 7 days, not Monday to Sunday. Migration `daily_allowance` (display only) waits for Jeff's approval to apply.
 - Still to do: Levi finishes his data, iPhone and Mac check, real transactions, one month-end settlement, restore test from a real weekly backup, sign-off from Jeff and Levi.
 
 ## Deferred blockers
