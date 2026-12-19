@@ -187,3 +187,16 @@ Jeff asked that one third of each month's budget be set aside as soon as the bud
 - `allocation_lines.items` (optional) records the receipt items given to a line: description (up to 120 characters), price in cents, quantity. `post_expense` stores it; malformed entries are dropped and lists are capped at 200 items.
 - It is a record for the parents' approval check only. No rule reads it: amounts, approvals, balances, budgets, settlements and reports come from `amount_cents` and `bearer` exactly as before. A line's amount includes its share of tax, tip, fees and discount, so it can differ from the sum of its item prices.
 - Like every allocation line, it can't be edited after saving; a mistake is fixed with a correction.
+
+## 18. Today's spending amount (Phase 7, requested by Jeff 2026-12-19; D-015)
+Jeff asked that the monthly budget show a per-day amount so Levi can see at a glance what he can spend today.
+
+1. **Spent today** = the same items that make up *used* (§12.10: Levi-cost lines not charged to a fund, plus money fronted for friends, minus friend repayments received), counting only active items dated today that belong to this month's budget.
+2. **Start of today** = `available + spent_today`, that is, what was available before anything dated today.
+3. **Daily amount** = `if start_of_today ≤ 0 then 0 else floor(start_of_today ÷ days_left)`, with `days_left` as in §7 (today counts). It is fixed for the whole day: spending today does not lower it, so it is an even pace for the rest of the month.
+4. **Left today** = `max(0, daily − spent_today)`. **Over today** = `max(0, spent_today − daily)`, shown separately and never as a spendable amount (same rule as the weekly allowance).
+5. A future month shows its full-month daily amount (nothing spent yet). A past month has none (null).
+6. Tomorrow's amount is recalculated from what is then left, so overspending today lowers every later day a little, and underspending raises them.
+7. **What "this week" means:** the weekly allowance (§7) is a rolling 7 days from today, not a calendar week. It is `available × 7 ÷ days_left`, capped at what is left.
+8. Like everything in the budget, it counts only what has been entered. A purchase entered tomorrow but dated today changes today's figures after the fact.
+

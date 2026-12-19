@@ -85,6 +85,16 @@ export function Dashboard({ isParent, tick, go }: { isParent: boolean; tick: num
           {b && b.warning_level > 0 && b.deficit === 0 && <span className="sub warn">⚠ {WARN[b.warning_level]}</span>}
           {b && b.spent_pending > 0 && <span className="sub">Includes {formatCents(b.spent_pending)} not yet approved or rejected</span>}
         </div>
+        <div className={`tile${b?.today_over ? ' attention' : ''}`}>
+          <span className="label">{isParent ? 'Levi can spend today' : 'Today you can spend'}</span>
+          <span className="big-num">{b?.budget_set && b.today_left != null ? formatCents(b.today_left) : '—'}</span>
+          {b?.budget_set && b.deficit > 0 ? <span className="sub warn">The month is over budget</span>
+            : b?.budget_set && b.daily_allowance != null && (b.today_over ?? 0) > 0
+            ? <span className="sub warn">Over today's {formatCents(b.daily_allowance)} by {formatCents(b.today_over ?? 0)}</span>
+            : b?.budget_set && b.daily_allowance != null && (b.spent_today ?? 0) !== 0
+              ? <span className="sub">of {formatCents(b.daily_allowance)} for today · {formatCents(b.spent_today ?? 0)} spent</span>
+              : b?.budget_set && b.daily_allowance != null && <span className="sub">Same amount each day keeps you on budget</span>}
+        </div>
         {b?.budget_set && b.held_savings > 0 && (
           <button className="tile action" onClick={() => go('Savings')}>
             <span className="label">1/3rd Monthly Savings</span>
@@ -94,7 +104,7 @@ export function Dashboard({ isParent, tick, go }: { isParent: boolean; tick: num
           </button>
         )}
         <div className="tile">
-          <span className="label">{isParent ? 'Levi can spend this week' : 'This week you can spend'}</span>
+          <span className="label">{isParent ? 'Levi can spend in the next 7 days' : 'Next 7 days you can spend'}</span>
           <span className="big-num">{b?.budget_set && b.weekly_allowance != null ? formatCents(b.weekly_allowance) : '—'}</span>
           <span className="sub">Budget figure, not a bank balance</span>
         </div>

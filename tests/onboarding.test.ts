@@ -116,6 +116,16 @@ describe.skipIf(!run)('onboarding through the API (local stack)', () => {
     expect([b.hold_remaining, b.available]).toEqual([20000, 70000])
   })
 
+  it("today's spending amount comes through the API for Levi and parents (future month: even pace, nothing spent)", async () => {
+    type B = { daily_allowance: number; spent_today: number; today_left: number; today_over: number; available: number; days_left: number }
+    await call(levi, 'set_monthly_budget', { p_month: '2031-03-01', p_amount: 93000, p_prorate_from: null })
+    for (const who of [levi, jeff]) {
+      const b = (await call<B[]>(who, 'budget_status', { p_month: '2031-03-01' }))[0]
+      expect(b.days_left).toBe(31)
+      expect([b.daily_allowance, b.spent_today, b.today_left, b.today_over]).toEqual([Math.floor(b.available / 31), 0, Math.floor(b.available / 31), 0])
+    }
+  })
+
   it('someone who is not a family member can read or record nothing', async () => {
     const { data } = await outsider.from('family_entries').select('id')
     expect(data ?? []).toHaveLength(0)

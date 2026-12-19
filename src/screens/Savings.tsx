@@ -122,7 +122,8 @@ function BudgetCard({ b }: { b: BudgetStatus }) {
         {b.fronted_for_friends !== 0 && <><dt>Paid for friends (they owe you)</dt><dd>-{formatCents(b.fronted_for_friends)}</dd></>}
         {b.friend_repayments !== 0 && <><dt>Friends paid back</dt><dd>+{formatCents(b.friend_repayments)}</dd></>}
         <dt><strong>{b.deficit > 0 ? 'Over budget' : 'Available'}</strong></dt><dd><strong>{formatCents(b.deficit > 0 ? b.deficit : b.available)}</strong></dd>
-        {b.weekly_allowance != null && b.days_left > 0 && <><dt>This week</dt><dd>{formatCents(b.weekly_allowance)}</dd></>}
+        {b.today_left != null && b.days_left > 0 && <><dt>Today</dt><dd>{formatCents(b.today_left)}{(b.today_over ?? 0) > 0 ? ` (over by ${formatCents(b.today_over ?? 0)})` : (b.spent_today ?? 0) !== 0 ? ` of ${formatCents(b.daily_allowance ?? 0)}` : ''}</dd></>}
+        {b.weekly_allowance != null && b.days_left > 0 && <><dt>Next 7 days</dt><dd>{formatCents(b.weekly_allowance)}</dd></>}
       </dl>
       {b.spent_pending > 0 && <p className="hint">Spending includes {formatCents(b.spent_pending)} that a parent hasn't approved yet or rejected.</p>}
       <p className="hint">This is a budget, not a bank balance. Money friends or parents owe you isn't counted until it's paid.</p>

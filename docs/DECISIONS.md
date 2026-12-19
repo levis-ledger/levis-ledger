@@ -2,6 +2,12 @@
 
 Newest first.
 
+## D-015 (2026-12-19, requested by Jeff): Today's spending amount on the budget
+- Jeff: "Monthly budget should show a per day available balance so Levi can see at a glance how much he has available to spend for the current day."
+- Home and the Savings tab now show "Today you can spend": the month's remaining budget at the start of today divided by the days left (today included), minus anything already spent today. If today's spending passes it, the amount over is shown separately, never as a negative allowance. Rules: `FINANCIAL_MODEL.md` §18.
+- Jeff also asked what a week is. Answer recorded in §18.7: the weekly figure is a rolling 7 days from today, not Monday to Sunday.
+- Display only: no stored data or other rule changes. `budget_status` gains four columns (`daily_allowance`, `spent_today`, `today_left`, `today_over`).
+
 ## D-014 (2026-12-19, requested by Jeff): Parents see item allocations when approving
 - Jeff: "In the waiting for approval section the parents need to see what items were allocated to whom in order to ensure that the items were allocated to the proper bearer."
 - When a receipt is split "By item", each part now keeps the list of receipt items given to it (and "All one" keeps the whole list). Parents see these under each part in a separate "Waiting for your approval" box, with who bears it shown first and the parents' share marked.
