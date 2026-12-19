@@ -9,7 +9,11 @@ export type FormStart = {
   merchant?: string | null; date?: string | null; total_cents?: number | null; tip_cents?: number | null
   tax_cents?: number | null; fees_cents?: number | null; discount_cents?: number | null
   items?: ParsedItem[]; card_last4?: string | null; payment_hint?: 'card' | 'cash' | null
+  // A saved expense being corrected: the form opens with what was chosen before (method, parts, items, notes).
+  payment_method_id?: number | null; notes?: string | null; lines?: SavedLine[]
 }
+export type SavedLine = { amount_cents: number; bearer: Bearer; category_id: number; friend_id: number | null
+  fund_id: number | null; description: string | null; items: LineItem[] | null }
 type Part = { label: string; bearer: Bearer; friendId: string; categoryId: string; fundId: string; amount: string }
 type Mode = 'single' | 'items' | 'equal' | 'amounts'
 
@@ -28,7 +32,9 @@ export function ExpenseForm({ refs, start, isParent, submitLabel, onSubmit }: {
   const funds = refs.funds.filter((f) => f.status === 'open')
   const rule = findRule(refs.rules, start.merchant ?? null)
 
-  const defaultMethod = (start.card_last4 && methods.find((m) => m.last4 === start.card_last4))
+  const saved = start.lines?.length ? start.lines : null
+  const defaultMethod = (start.payment_method_id != null && methods.find((m) => m.id === start.payment_method_id))
+    || (start.card_last4 && methods.find((m) => m.last4 === start.card_last4))
     || (start.payment_hint === 'cash' && methods.find((m) => m.kind === 'levi_cash'))
     || (methods.length === 1 ? methods[0] : null)
   const defaultCat = rule ? cats.find((c) => c.id === rule.category_id) : undefined
@@ -40,14 +46,20 @@ export function ExpenseForm({ refs, start, isParent, submitLabel, onSubmit }: {
   const [methodId, setMethodId] = useState(defaultMethod ? String(defaultMethod.id) : '')
   const [totalIn, setTotalIn] = useState(centsToInput(start.total_cents))
   const [tipIn, setTipIn] = useState('')
-  const [notes, setNotes] = useState('')
-  const [mode, setMode] = useState<Mode>('single')
+  const [notes, setNotes] = useState(start.notes ?? '')
+  // Saved parts keep their exact amounts ("Amounts"), so a correction starts from what was chosen, not the defaults.
+  const [mode, setMode] = useState<Mode>(saved && saved.length > 1 ? 'amounts' : 'single')
   const firstCat = defaultCat ? String(defaultCat.id) : ''
-  const [parts, setParts] = useState<Part[]>([
-    { label: 'Levi', bearer: firstCat ? bearerFor(firstCat) : 'levi', friendId: '', categoryId: firstCat, fundId: '', amount: '' },
-  ])
-  const items = start.items ?? []
-  const [assign, setAssign] = useState<number[]>(() => items.map(() => 0))
+  const [parts, setParts] = useState<Part[]>(() => saved
+    ? saved.map((l, i) => ({ label: l.description || (i === 0 ? 'Levi' : `Person ${i + 1}`), bearer: l.bearer,
+        friendId: l.friend_id != null ? String(l.friend_id) : '', categoryId: String(l.category_id),
+        fundId: l.fund_id != null ? String(l.fund_id) : '', amount: centsToInput(l.amount_cents) }))
+    : [{ label: 'Levi', bearer: firstCat ? bearerFor(firstCat) : 'levi', friendId: '', categoryId: firstCat, fundId: '', amount: '' }])
+  // Saved item lists come back with the part they were given to, so "By item" shows the earlier choices.
+  const savedItems = saved?.flatMap((l, li) => (l.items ?? []).map((it) => ({ it, li }))) ?? []
+  const items: ParsedItem[] = start.items ?? savedItems.map(({ it }) => ({ description: it.description, quantity: it.quantity ?? null,
+    amount_cents: it.amount_cents, taxable: true }))
+  const [assign, setAssign] = useState<number[]>(() => start.items ? items.map(() => 0) : savedItems.map(({ li }) => li))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -102,7 +114,8 @@ export function ExpenseForm({ refs, start, isParent, submitLabel, onSubmit }: {
 
   // Which receipt items went to part i, so parents can check the split when they approve (D-014).
   function itemsFor(i: number): LineItem[] | undefined {
-    if (!items.length || (mode !== 'single' && mode !== 'items')) return undefined
+    // In "Amounts", items keep the part they were given to (a correction of a by-item split keeps its lists).
+    if (!items.length || mode === 'equal' || (mode === 'amounts' && !savedItems.length)) return undefined
     const mine = items.filter((_, ii) => mode === 'single' || assign[ii] === i)
     return mine.length ? mine.map((it) => ({ description: it.description, amount_cents: it.amount_cents, quantity: it.quantity })) : undefined
   }
@@ -169,7 +182,10 @@ export function ExpenseForm({ refs, start, isParent, submitLabel, onSubmit }: {
                 <label>Name<input value={p.label} onChange={(e) => update(i, { label: e.target.value })} maxLength={40} /></label>
                 <span className="amt">{amounts[i] != null && mode !== 'amounts' ? formatCents(amounts[i]!) : ''}</span>
                 {mode === 'amounts' && <label>Amount<input inputMode="decimal" value={p.amount} onChange={(e) => update(i, { amount: e.target.value })} /></label>}
-                {i > 0 && <button type="button" className="link" onClick={() => setParts((ps) => ps.filter((_, j) => j !== i))}>Remove</button>}
+                {i > 0 && <button type="button" className="link" onClick={() => {
+                  setParts((ps) => ps.filter((_, j) => j !== i))
+                  setAssign((a) => a.map((v) => (v === i ? 0 : v > i ? v - 1 : v)))   // its items go back to the first person
+                }}>Remove</button>}
               </div>
             )}
             <div className="row">

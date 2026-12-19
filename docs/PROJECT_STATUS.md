@@ -73,6 +73,7 @@
 - 1/3rd Monthly Savings (D-013): PR #15 merged and migration `monthly_hold` applied 2026-12-17 (Jeff approved). December's $900 budget holds $300.
 - Cash purchases Levi pays for the parents: already supported (payment type Levi's cash + "Parents cover"); Levi needs to add a Cash option in Setup.
 - Item allocations in the approval queue (D-014, Jeff 2026-12-19): PR #20 merged and migration `line_items` applied 2026-12-19 (Jeff approved via card; ref verified first). Post-check: `post_expense` and `app.clean_line_items` byte-identical to the tested copy; permissions unchanged; every public table has RLS.
+- Correct screen keeps saved choices (Jeff 2026-12-19). Confirmed with Jeff: one parent's approval is enough (already how it works; FINANCIAL_MODEL §12.3).
 - Still to do: Levi finishes his data, iPhone and Mac check, real transactions, one month-end settlement, restore test from a real weekly backup, sign-off from Jeff and Levi.
 
 ## Deferred blockers
