@@ -1,7 +1,7 @@
 // Recent expenses with their approval state and receipt; correct or void (history is kept, FINANCIAL_MODEL §12.1).
 // Parents also see the approval queue here (spec §21: batch approval after review).
 import { useCallback, useEffect, useState } from 'react'
-import { rpc, type Expense, type Refs } from '../lib/api'
+import { rpc, type Bearer, type Expense, type Refs } from '../lib/api'
 import { formatCents } from '../lib/money'
 import { supabase } from '../lib/supabase'
 import { BEARERS, ExpenseForm } from './ExpenseForm'
@@ -11,7 +11,7 @@ type Txn = {
   rejection_reason: string | null; payment_method_id: number
   allocation_lines: Line[]
 }
-type Line = { line_no: number; amount_cents: number; bearer: string; category_id: number; friend_id: number | null; description: string | null
+type Line = { line_no: number; amount_cents: number; bearer: Bearer; category_id: number; friend_id: number | null; fund_id: number | null; description: string | null
   items: { description: string; amount_cents: number; quantity?: number }[] | null }
 const APPROVAL: Record<string, string> = { not_required: '', pending: 'Waiting for a parent', approved: 'Approved', rejected: 'Rejected' }
 
@@ -27,7 +27,7 @@ export function Activity({ refs, isParent, onOpenReceipt, onChanged }: {
 
   const load = useCallback(async () => {
     const r = await supabase.from('transactions')
-      .select('id,txn_date,merchant,total_cents,approval,status,notes,rejection_reason,payment_method_id,allocation_lines(line_no,amount_cents,bearer,category_id,friend_id,description,items)')
+      .select('id,txn_date,merchant,total_cents,approval,status,notes,rejection_reason,payment_method_id,allocation_lines(line_no,amount_cents,bearer,category_id,friend_id,fund_id,description,items)')
       .eq('status', 'active').order('txn_date', { ascending: false }).order('created_at', { ascending: false }).limit(100)
     if (r.error) return setError(r.error.message)
     setRows(r.data as Txn[])
@@ -53,7 +53,9 @@ export function Activity({ refs, isParent, onOpenReceipt, onChanged }: {
         <h2>Correct: {editing.merchant}</h2>
         <p className="hint">The original stays in the history, marked as replaced.{editing.rejection_reason ? ` Parent's note: "${editing.rejection_reason}"` : ''}</p>
         <ExpenseForm refs={refs} isParent={isParent} submitLabel="Save correction"
-          start={{ merchant: editing.merchant, date: editing.txn_date, total_cents: editing.total_cents }}
+          start={{ merchant: editing.merchant, date: editing.txn_date, total_cents: editing.total_cents,
+            payment_method_id: editing.payment_method_id, notes: editing.notes,
+            lines: [...editing.allocation_lines].sort((a, b) => a.line_no - b.line_no) }}
           onSubmit={async (e: Expense) => {
             const reason = prompt('Reason for the correction?')
             if (!reason) throw new Error('A reason is needed for a correction.')
