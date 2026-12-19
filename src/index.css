@@ -89,6 +89,13 @@ table.items select { min-height: 36px; }
 .txns .top input { width: auto; min-height: 0; }
 .txns .sub { color: var(--muted); font-size: .85rem; }
 .txns ul.lines { margin: 4px 0; padding-left: 18px; font-size: .9rem; }
+.txns ul.lines.detailed { list-style: none; padding-left: 0; display: grid; gap: 6px; }
+.txns ul.lines.detailed > li { border-left: 3px solid var(--muted); padding-left: 8px; }
+.txns ul.lines.detailed > li.b-parents { border-left-color: #d97706; }
+.txns ul.lines .who { font-weight: 600; }
+.txns ul.items-list { margin: 2px 0 0; padding-left: 16px; font-size: .85rem; color: var(--muted); }
+.txns ul.items-list .a { float: right; }
+.approvals .txns { margin: 8px 0; }
 .back { padding-left: 0; }
 /* Phase 4: reconciliation */
 .card { background: var(--card); border-radius: 12px; padding: 12px 14px; }

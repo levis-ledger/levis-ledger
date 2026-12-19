@@ -21,7 +21,9 @@ export type InboxRow = {
 export type ReceiptFile = { id: string; page_no: number; storage_path: string; mime: string; bytes: number }
 export type Duplicate = { kind: 'receipt' | 'expense'; id: string; merchant: string | null; txn_date: string | null; total_cents: number | null; reason: string }
 
-export type ExpenseLine = { amount_cents: number; bearer: Bearer; category_id: number; friend_id?: number | null; fund_id?: number | null; description?: string }
+export type LineItem = { description: string; amount_cents: number; quantity?: number | null }
+export type ExpenseLine = { amount_cents: number; bearer: Bearer; category_id: number; friend_id?: number | null; fund_id?: number | null; description?: string
+  items?: LineItem[] }   // receipt items given to this line (display only; the database keeps them for the approval check)
 export type Expense = {
   idempotency_key: string; txn_date: string; merchant: string; description?: string; notes?: string
   payment_method_id: number; total_cents: number; lines: ExpenseLine[]
