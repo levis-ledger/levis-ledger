@@ -59,7 +59,13 @@ Reconciliation and settlement tests (§30 "Reconciliation"): see Phase 4 below.
 - Fields right (store, date, subtotal, tax, tip, total, card): 101 of 126.
 - Wrong with no warning: 1 of 18 (a date misread as another valid date; the photo is shown beside it for review).
 - Every faded print that failed was flagged (missing total), not guessed.
-These are generated images; real crumpled thermal receipts will be harder. Real receipt photos are the next accuracy check.
+
+**Straightening (2027-01-01).** `TILTED=1` runs the evaluation without it, for comparison.
+- Six clean receipts tilted 6 to 11 degrees: totals right 0 of 6 before, 6 of 6 after.
+- The original 18 images: totals right 14 of 18 both ways. Two faded prints read better; one gas photo lost its card number.
+- Jeff's Potting Bench receipt, tested from his screenshot (not the full-size photo): date, items, subtotal and total right; the 1% county tax lost its decimal point, so the amounts are flagged for a check.
+
+These are mostly generated images; real crumpled thermal receipts will be harder. Real receipt photos are the next accuracy check.
 
 **Browser run-through** (Playwright against the local stack, iPhone-size screen): setup cards and a friend; upload three photos, read on the device in about 3 seconds; confirm Walmart (card matched from its last 4 digits), Five Guys split by item, Olive Garden with an $18 tip split equally; same photo again refused as a duplicate; gas expense typed in, its receipt photographed later, flagged and attached; a PDF receipt read from its text; Jeff approves three selected expenses.
 

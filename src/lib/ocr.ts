@@ -2,7 +2,7 @@
 // for photos and scanned PDFs. Images never leave the device for reading. Then tier 2 rules propose fields.
 import type { Worker } from 'tesseract.js'
 import { downloadFile, findRule, rpc, today, type MerchantRule, type ReceiptFile } from './api'
-import { grayToRgba, prepareForOcr, toGray } from './imagePrep'
+import { grayToRgba, prepareForOcr, straighten, toGray } from './imagePrep'
 import { PARSER_VERSION, parseReceiptText, type ReceiptFields } from './receiptParse'
 
 let worker: Promise<Worker> | null = null
@@ -67,7 +67,7 @@ async function canvasFromBitmap(src: CanvasImageSource & { width: number; height
   say('Cleaning up the photo…')
   await pause()
   const img = ctx.getImageData(0, 0, c.width, c.height)
-  const prepared = prepareForOcr(toGray(img.data, c.width, c.height), c.width, c.height)
+  const prepared = straighten(prepareForOcr(toGray(img.data, c.width, c.height), c.width, c.height), c.width, c.height)
   ctx.putImageData(new ImageData(grayToRgba(prepared) as Uint8ClampedArray<ArrayBuffer>, c.width, c.height), 0, 0)
   return c
 }

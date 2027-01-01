@@ -11,8 +11,9 @@ const [imgDir, truthDir] = process.argv.slice(2)
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' })
 const { parseReceiptText } = await vite.ssrLoadModule('/src/lib/receiptParse.ts')
 const { receiptIssues } = await vite.ssrLoadModule('/src/lib/receiptChecks.ts')
-const { toGray, prepareForOcr, grayToRgba } = await vite.ssrLoadModule('/src/lib/imagePrep.ts')
+const { toGray, prepareForOcr, straighten, grayToRgba } = await vite.ssrLoadModule('/src/lib/imagePrep.ts')
 const RAW = process.env.RAW === '1'   // RAW=1 skips the app's clean-up step, for comparison
+const TILTED = process.env.TILTED === '1'   // TILTED=1 skips straightening, for comparison
 const worker = await createWorker('eng', 1, { langPath: join(process.cwd(), 'public/ocr'), gzip: true, cachePath: '/tmp/ocr/cache' })
 await worker.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' })
 
@@ -25,7 +26,8 @@ for (const f of readdirSync(imgDir).filter((x) => x.endsWith('.jpg')).sort()) {
   let input = readFileSync(join(imgDir, f))
   if (!RAW) {
     const img = jpeg.decode(input, { useTArray: true })
-    const g = prepareForOcr(toGray(img.data, img.width, img.height), img.width, img.height)
+    let g = prepareForOcr(toGray(img.data, img.width, img.height), img.width, img.height)
+    if (!TILTED) g = straighten(g, img.width, img.height)
     input = Buffer.from(jpeg.encode({ data: grayToRgba(g), width: img.width, height: img.height }, 95).data)
   }
   const { data } = await worker.recognize(input)

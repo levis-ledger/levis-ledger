@@ -20,7 +20,7 @@ export type ReceiptFields = {
   total_cents: number | null
 }
 
-export const PARSER_VERSION = 'rules v1'
+export const PARSER_VERSION = 'rules v2'
 
 // Well-known chains. Logos are often unreadable, but the name usually appears somewhere in the text
 // ("Thank you for shopping at Walmart", "walmart.com"). Matching is on letters only.
@@ -112,7 +112,7 @@ export function findDates(text: string): string[] {
   for (const m of t.matchAll(/\b(\d{1,2})\s?[-/.]\s?(\d{1,2})\s?[-/.]\s?(\d{4}|\d{2})\b/g)) {
     const v = validDate(+m[3], +m[1], +m[2]); if (v) out.push(v)      // US order: month/day/year
   }
-  for (const m of t.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\b/gi)) {
+  for (const m of t.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s*(\d{1,2})(?:\s*[,.]\s*|\s+)(\d{4})\b/gi)) {
     const v = validDate(+m[3], MONTHS[m[1].toLowerCase()], +m[2]); if (v) out.push(v)
   }
   for (const m of t.matchAll(/\b(\d{1,2})[\s-](jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*[\s-,]+(\d{4}|\d{2})\b/gi)) {
