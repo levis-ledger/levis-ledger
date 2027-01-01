@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { fileUrl, loadReceipt, rpc, type Duplicate, type InboxRow, type ReceiptFile, type Refs } from '../lib/api'
 import { formatCents } from '../lib/money'
+import { gapHint } from '../lib/receiptChecks'
 import { readReceipt } from '../lib/ocr'
 import { supabase } from '../lib/supabase'
 import { ExpenseForm } from './ExpenseForm'
@@ -102,6 +103,7 @@ export function ReceiptReview({ id, refs, isParent, onDone, onChanged }: {
         <div className="issues" role="status">
           <strong>Please check:</strong>
           <ul>{row.issues.map((i) => <li key={i.code}>{i.message}</li>)}</ul>
+          {gapHint(f) && <p>{gapHint(f)}</p>}
         </div>
       )}
 

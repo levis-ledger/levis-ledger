@@ -20,7 +20,7 @@ export type ReceiptFields = {
   total_cents: number | null
 }
 
-export const PARSER_VERSION = 'rules v2'
+export const PARSER_VERSION = 'rules v3'
 
 // Well-known chains. Logos are often unreadable, but the name usually appears somewhere in the text
 // ("Thank you for shopping at Walmart", "walmart.com"). Matching is on letters only.
@@ -65,12 +65,14 @@ function fixOcrDigits(line: string): string {
 }
 
 function priceAtEnd(line: string): { cents: number; negative: boolean; rest: string } | null {
-  const m = fixOcrDigits(line).match(PRICE_AT_END)
+  // A shadow or the paper's edge is often read as a stray mark after the price ("$0.63       \\"). Drop it.
+  const fixed = fixOcrDigits(line).replace(/(?<=\d)\s+[\\|/~'"`_.,;:=]+\s*$/, '')
+  const m = fixed.match(PRICE_AT_END)
   if (!m) return null
   const whole = m[2].replace(/,/g, '')
   const cents = Number(whole) * 100 + Number(m[3])
   const negative = Boolean(m[1]) || Boolean(m[4])
-  return { cents, negative, rest: fixOcrDigits(line).slice(0, m.index).trim() }
+  return { cents, negative, rest: fixed.slice(0, m.index).trim() }
 }
 
 const KW = {
@@ -185,6 +187,7 @@ export function parseReceiptText(text: string, today?: string): ReceiptFields {
   const subtotals: number[] = []
   const totals: { cents: number; strong: boolean; idx: number }[] = []
   const taxes: number[] = []
+  const taxesNoPoint: number[] = []   // tax lines whose decimal point was not read ("$378" for $3.78)
   let taxTotal: number | null = null
   let tip: number | null = null
   let fees = 0, feesSeen = false
@@ -195,7 +198,11 @@ export function parseReceiptText(text: string, today?: string): ReceiptFields {
   lines.forEach((line, idx) => {
     const p = priceAtEnd(line)
     const label = p ? p.rest : line
-    if (!p) return
+    if (!p) {
+      const m = fixOcrDigits(line).match(/^(.*?)\$\s?(\d{3,5})\s*$/)
+      if (m && KW.tax.test(m[1]) && !KW.notTax.test(m[1]) && !KW.total.test(m[1])) taxesNoPoint.push(Number(m[2]))
+      return
+    }
     const wasItem = lastWasItem
     lastWasItem = false
     if (KW.subtotal.test(label)) { subtotals.push(p.cents); return }
@@ -248,6 +255,14 @@ export function parseReceiptText(text: string, today?: string): ReceiptFields {
   f.tip_cents = tip
   f.fees_cents = feesSeen ? fees : null
   f.discount_cents = discountSeen ? discount : null
+
+  // A tax with no decimal point is used only when it makes the receipt add up to a printed total exactly.
+  // Otherwise it stays out and the mismatch is flagged.
+  if (taxesNoPoint.length && taxTotal == null && f.subtotal_cents != null) {
+    const tax = (f.tax_cents ?? 0) + taxesNoPoint.reduce((a, b) => a + b, 0)
+    const sum = f.subtotal_cents + tax + (f.tip_cents ?? 0) + (f.fees_cents ?? 0) - (f.discount_cents ?? 0)
+    if (totals.some((t) => t.cents === sum)) f.tax_cents = tax
+  }
 
   // Choose the total. Prefer one that the receipt's own arithmetic supports, then "amount due"-style labels,
   // then the largest "total" (restaurant slips print the pre-tip total, then the total with tip).
