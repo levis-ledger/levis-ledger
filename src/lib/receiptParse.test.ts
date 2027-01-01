@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { receiptIssues } from './receiptChecks'
+import { gapHint, receiptIssues } from './receiptChecks'
 import { findDates, parseReceiptText } from './receiptParse'
 
 import gas from './fixtures/gas.txt?raw'
@@ -90,6 +90,22 @@ describe('receipt text rules (tier 2)', () => {
     const f = parseReceiptText('Corner Cafe\n12/02/2026\nCoffee 3.00\nSubtotal 3.00\nTax 0.21\nTotal 3.12\n', TODAY)
     expect(f.total_cents).toBe(312)
     expect(receiptIssues(f, TODAY).map((i) => i.code)).toEqual(['subtotal_vs_total'])
+  })
+
+  it('counts both taxes when one has a stray mark after it and the other lost its decimal point (real receipt)', () => {
+    const head = 'The Potting Bench\nDecember 23,2026\nHoya Compacta   $34.00\n2" Succulent   $8.00\nCalathea Assorted   $12.00\nMini African Violet   $9.00\nSubtotal   $63.00\n'
+    for (const mark of ['       \\', '       X', '']) {
+      const f = parseReceiptText(`${head}County Tax (1%)   $0.63${mark}\nFL sales tax (6%)      $378\nTotal   $67.41\n`, '2027-01-01')
+      expect([f.subtotal_cents, f.tax_cents, f.total_cents]).toEqual([6300, 441, 6741])
+      expect(receiptIssues(f, '2027-01-01')).toEqual([])
+      expect(gapHint(f)).toBeNull()
+    }
+    // A misread tax that doesn't make the receipt add up is never used: it stays flagged, and the hint points at tax.
+    const bad = parseReceiptText(`${head}County Tax (1%)   $0.63\nFL sales tax (6%)   $318\nTotal   $67.41\n`, '2027-01-01')
+    expect(bad.tax_cents).toBe(63)
+    expect(receiptIssues(bad, '2027-01-01').map((i) => i.code)).toEqual(['subtotal_vs_total'])
+    expect(gapHint(bad)).toContain('$3.78 of the total was not read. Only $0.63 of tax was read')
+    expect(gapHint({ ...bad, tax_cents: null })).toContain('No tax was read')
   })
 
   it('reads the date formats receipts use and ignores impossible or future dates', () => {

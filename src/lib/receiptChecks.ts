@@ -38,4 +38,14 @@ export function receiptIssues(f: Partial<ReceiptFields>, today: string): Issue[]
   return out
 }
 
+/** Plain-language help when the amounts don't add up: how much is unexplained and what to look at first. */
+export function gapHint(f: Partial<ReceiptFields> | null | undefined): string | null {
+  if (!f || f.total_cents == null || f.subtotal_cents == null) return null
+  const gap = f.total_cents - (f.subtotal_cents + (f.tax_cents ?? 0) + (f.tip_cents ?? 0) + (f.fees_cents ?? 0) - (f.discount_cents ?? 0))
+  if (gap === 0) return null
+  if (gap < 0) return `The amounts read are ${formatCents(-gap)} more than the total. Look for a discount that was missed or an amount that was misread.`
+  const tax = f.tax_cents ? `Only ${formatCents(f.tax_cents)} of tax was read, so a tax line may have been missed.` : 'No tax was read from this photo, so the tax is probably what is missing.'
+  return `The receipt itself may be fine: ${formatCents(gap)} of the total was not read. ${tax} Compare with the photo.`
+}
+
 function plain(c: number): string { return formatCents(c).replace('$', '').replace(/,/g, '') }
