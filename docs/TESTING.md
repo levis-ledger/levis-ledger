@@ -108,3 +108,6 @@ App tests `src/lib/reports.test.ts`: month arithmetic (year ends, leap years), c
 `tests/webpush.test.ts` (4): our push encryption decrypts with an independent RFC 8291 implementation; the VAPID signature verifies; standard headers; https only.
 
 **Browser run-through:** Levi (iPhone size) opens a notification link to the Notifications list; Jeff (Mac size) sees System health with an open alert and creates the connection key (shown once). Not testable here: a real push arriving on an iPhone (needs Apple's push service) and the real Google Apps Script; both are checked at go-live.
+
+## Cash already paid back (D-016): `supabase/tests/010_paybacks.test.sql`
+Who can record and remove, limits (per purchase and in all), partial and several at once, double tap, cash moved after the cut-off, cleared confirmations, corrections before and after settling, refunds, voids, starting amounts, carried remainders, and the same cash entered as a settlement payment. Two parents recording at the same moment: `tests/reconciliation.test.ts`.
