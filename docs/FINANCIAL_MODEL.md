@@ -200,3 +200,15 @@ Jeff asked that the monthly budget show a per-day amount so Levi can see at a gl
 7. **What "this week" means:** the weekly allowance (§7) is a rolling 7 days from today, not a calendar week. It is `available × 7 ÷ days_left`, capped at what is left.
 8. Like everything in the budget, it counts only what has been entered. A purchase entered tomorrow but dated today changes today's figures after the fact.
 
+
+## 19. Cash already paid back (Phase 7, requested by Jeff 2027-01-01; D-016)
+Parents sometimes hand Levi cash for something they owe him before the settlement. Recording it stops the same amount being paid twice.
+
+1. **What it is.** A payback lowers *parents owe Levi* by the cash handed over. It is not income, not spending, and doesn't touch Levi's budget or savings target.
+2. **Who.** Only a parent records or removes one. Levi sees it, is notified, and it is part of what he confirms at settlement.
+3. **What it pays for.** A parent chooses one or more amounts still owed: an approved purchase, a starting amount, or the remainder of an earlier settlement. If less cash was given than the total chosen, it fills the oldest first and the rest stays owed.
+4. **Limits.** Never more than is still owed on what was chosen, and never more than parents owe Levi in all (a refund can make that smaller). Items waiting for approval can't be paid back until approved. Cash the other way (Levi paying parents early) is not covered.
+5. **Gross, not net.** A payback pays what *parents* owe. If Levi also owes his parents, that amount is unchanged and stays due in full at the settlement.
+6. **Settlement.** A payback counts on the date of the purchase it paid for (`entry_date`), so a settlement includes both or neither, whatever day the cash moved (`paid_on`). It is settled once, like any obligation. Recording or removing one while a settlement is open clears both confirmations. It is refused if the payments already recorded on the open settlement would then be too much, because that is usually the same cash entered twice.
+7. **Corrections.** If the purchase is later corrected, the payback follows the corrected purchase and only the difference is owed. If the purchase is voided or lowered below what was paid, the extra lowers what parents owe Levi elsewhere, or becomes an amount Levi owes back through the net. If a correction moves the purchase to a date after an open settlement's cut-off, the payback still counts in that settlement and the purchase in the next; the two together remain exact.
+8. **Mistakes.** A payback is never edited. A parent removes it with a reason and records it again; the history is kept.

@@ -46,12 +46,17 @@ export type SettlementSummary = {
 }
 export type SettlementLine = {
   obligation_key: string; kind: 'line' | 'entry' | 'carryforward' | 'reversal'; transaction_id: string | null
+  family_entry_id: string | null
   effect_date: string; direction: Direction; amount_cents: number; description: string | null; has_receipt: boolean | null
 }
 export type SettlementPayment = {
   id: number; period_id: number; direction: Direction; method: 'employment_deduction' | 'cash' | 'other'; amount_cents: number
   paid_on: string; income_id: string | null; note: string | null; status: string
 }
+/** Something parents still owe Levi that they may already have paid in cash (FINANCIAL_MODEL §19). */
+export type PaybackOption = { key: string; item_date: string; description: string; owed_cents: number; paid_cents: number }
+/** Cash already paid back. amount_cents is negative: it lowers what parents owe. */
+export type Payback = { id: string; paid_on: string; amount_cents: number; reason: string }
 export type Period = { id: number; label: string; cutoff_date: string; status: string; net_cents: number | null; net_direction: string | null; paid_cents: number | null; carried_cents: number | null; completed_at: string | null; cancel_reason: string | null }
 export type PayRecord = { id: string; income_date: string; pay_period: string | null; gross_cents: number; family_deduction_cents: number; net_received_cents: number }
 export type StatementCharge = {
@@ -149,6 +154,10 @@ export const rpc = {
   voidPayment: async (id: number, reason: string) => { check(await supabase.rpc('void_settlement_payment', { p_id: id, p_reason: reason })) },
   confirmSettlement: async (period: number, fingerprint: string) =>
     check(await supabase.rpc('confirm_settlement', { p_period: period, p_fingerprint: fingerprint })) as string,
+  paybackOptions: async () => check(await supabase.rpc('payback_options')) as PaybackOption[],
+  recordPayback: async (p: { idempotency_key: string; paid_on: string; amount_cents: number; keys: string[]; note: string | null }) =>
+    check(await supabase.rpc('record_payback', { p })) as number,
+  removePayback: async (id: string, reason: string) => { check(await supabase.rpc('void_family_entry', { p_id: id, p_reason: reason })) },
   recordPay: async (p: { income_date: string; pay_period: string; gross_cents: number; family_deduction_cents: number; received_on?: string | null }) =>
     check(await supabase.rpc('record_income', { p: { idempotency_key: crypto.randomUUID(), source: 'employment', ...p } })) as string,
   statementCharges: async (from: string, to: string) =>
@@ -190,6 +199,14 @@ export async function loadPeriods(): Promise<Period[]> {
 export async function loadPayments(period: number): Promise<SettlementPayment[]> {
   return check(await supabase.from('settlement_payments').select('id,period_id,direction,method,amount_cents,paid_on,income_id,note,status')
     .eq('period_id', period).eq('status', 'active').order('id')) as SettlementPayment[]
+}
+
+/** Cash paid back to Levi that no settlement has covered yet (settled ones are in that settlement's items). */
+export async function loadPaybacks(): Promise<Payback[]> {
+  const open = check(await supabase.from('family_obligations').select('family_entry_id').eq('kind', 'entry').is('settled_in', null)) as { family_entry_id: string }[]
+  if (open.length === 0) return []
+  return check(await supabase.from('family_entries').select('id,paid_on,amount_cents,reason').eq('kind', 'payback').eq('status', 'active')
+    .in('id', open.map((o) => o.family_entry_id)).order('paid_on', { ascending: false }).order('created_at', { ascending: false })) as Payback[]
 }
 
 /** Employment pay records with a family deduction that is not applied to any settlement yet. */

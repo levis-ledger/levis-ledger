@@ -3,12 +3,13 @@
 // and sends what a person decides.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  loadPayments, loadPeriods, loadUnappliedPay, rpc, today,
-  type Balances, type Expense, type PayRecord, type Period, type Refs, type SettlementLine, type SettlementPayment,
+  loadPaybacks, loadPayments, loadPeriods, loadUnappliedPay, rpc, today,
+  type Balances, type Expense, type Payback, type PaybackOption, type PayRecord, type Period, type Refs, type SettlementLine, type SettlementPayment,
   type SettlementSummary, type StatementCharge,
 } from '../lib/api'
 import { centsToInput, formatCents, parseCents } from '../lib/money'
 import { ExpenseForm } from './ExpenseForm'
+import { Paybacks } from './Paybacks'
 
 const STATE: Record<string, string> = {
   pending_approvals: 'Waiting for parent approvals', needs_attention: 'Needs attention', ready: 'Ready to confirm',
@@ -26,14 +27,16 @@ export function Reconciliation({ refs, isParent, onChanged }: { refs: Refs; isPa
   const [payments, setPayments] = useState<SettlementPayment[]>([])
   const [periods, setPeriods] = useState<Period[]>([])
   const [pay, setPay] = useState<PayRecord[]>([])
+  const [paybacks, setPaybacks] = useState<Payback[]>([])
+  const [owed, setOwed] = useState<PaybackOption[]>([])
   const [msg, setMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
     try {
-      const [b, s, p, u] = await Promise.all([rpc.balances(), rpc.settlementSummary(null), loadPeriods(), loadUnappliedPay()])
-      setBal(b); setSum(s); setPeriods(p); setPay(u)
+      const [b, s, p, u, pb, o] = await Promise.all([rpc.balances(), rpc.settlementSummary(null), loadPeriods(), loadUnappliedPay(), loadPaybacks(), rpc.paybackOptions()])
+      setBal(b); setSum(s); setPeriods(p); setPay(u); setPaybacks(pb); setOwed(o)
       if (s) {
         const [l, py] = await Promise.all([rpc.settlementLines(s.period_id), loadPayments(s.period_id)])
         setLines(l); setPayments(py)
@@ -42,10 +45,11 @@ export function Reconciliation({ refs, isParent, onChanged }: { refs: Refs; isPa
   }, [])
   useEffect(() => { void load() }, [load])
 
-  async function run(fn: () => Promise<unknown>, done: string | ((r: unknown) => string)) {
+  /** Returns whether it worked, so a form knows when to close. */
+  async function run(fn: () => Promise<unknown>, done: string | ((r: unknown) => string)): Promise<boolean> {
     setError(null); setMsg(null); setBusy(true)
-    try { const r = await fn(); setMsg(typeof done === 'string' ? done : done(r)); await load(); onChanged() }
-    catch (e) { setError((e as Error).message) }
+    try { const r = await fn(); setMsg(typeof done === 'string' ? done : done(r)); await load(); onChanged(); return true }
+    catch (e) { setError((e as Error).message); return false }
     finally { setBusy(false) }
   }
 
@@ -53,7 +57,8 @@ export function Reconciliation({ refs, isParent, onChanged }: { refs: Refs; isPa
     <section className="recon">
       {msg && <p role="status" className="ok">{msg}</p>}
       {error && <p role="alert" className="error">{error}</p>}
-      {bal && <BalanceCard bal={bal} />}
+      {bal && <BalanceCard bal={bal} paidBack={-paybacks.reduce((a, p) => a + p.amount_cents, 0)} />}
+      {bal && <Paybacks paybacks={paybacks} options={owed} bal={bal} isParent={isParent} busy={busy} run={run} />}
       {sum === undefined && <p>Loading…</p>}
       {sum === null && <NoOpen isParent={isParent} busy={busy} onOpen={(d, l) => run(() => rpc.openSettlement(d, l), 'Settlement started.')} />}
       {sum && <OpenSettlement sum={sum} lines={lines} payments={payments} pay={pay} isParent={isParent} busy={busy} run={run} />}
@@ -64,7 +69,7 @@ export function Reconciliation({ refs, isParent, onChanged }: { refs: Refs; isPa
   )
 }
 
-function BalanceCard({ bal }: { bal: Balances }) {
+function BalanceCard({ bal, paidBack }: { bal: Balances; paidBack: number }) {
   const pending = bal.levi_owes_parents_pending + bal.parents_owe_levi_pending
   return (
     <div className="group card">
@@ -74,6 +79,7 @@ function BalanceCard({ bal }: { bal: Balances }) {
         <dt>Parents owe Levi</dt><dd>{formatCents(bal.parents_owe_levi_approved)}</dd>
         <dt><strong>Net</strong></dt><dd><strong>{bal.net_direction === 'even' ? 'Even' : `${owes(bal.net_direction)} ${formatCents(bal.net_cents)}`}</strong></dd>
       </dl>
+      {paidBack > 0 && <p className="hint">{formatCents(paidBack)} already paid back to Levi in cash is taken off what parents owe.</p>}
       {pending !== 0 && (
         <p className="hint">Not counted yet (waiting for a parent's approval): Levi owes {formatCents(bal.levi_owes_parents_pending)},
           parents owe {formatCents(bal.parents_owe_levi_pending)}.</p>
@@ -99,7 +105,7 @@ function NoOpen({ isParent, busy, onOpen }: { isParent: boolean; busy: boolean; 
   )
 }
 
-type Run = (fn: () => Promise<unknown>, done: string | ((r: unknown) => string)) => Promise<void>
+export type Run = (fn: () => Promise<unknown>, done: string | ((r: unknown) => string)) => Promise<boolean>
 
 function OpenSettlement({ sum, lines, payments, pay, isParent, busy, run }: {
   sum: SettlementSummary; lines: SettlementLine[]; payments: SettlementPayment[]; pay: PayRecord[]
@@ -166,6 +172,9 @@ function OpenSettlement({ sum, lines, payments, pay, isParent, busy, run }: {
   )
 }
 
+/** Its description already says "Paid back in cash"; the generic "Balance entry" label would only confuse. */
+const isPayback = (l: SettlementLine) => l.kind === 'entry' && l.amount_cents < 0 && !!l.description?.startsWith('Paid back in cash')
+
 function LineList({ title, lines }: { title: string; lines: SettlementLine[] }) {
   if (lines.length === 0) return null
   return (
@@ -175,7 +184,7 @@ function LineList({ title, lines }: { title: string; lines: SettlementLine[] }) 
         {lines.map((l) => (
           <li key={l.obligation_key}>
             {l.effect_date} · {l.description ?? ''} · <strong>{formatCents(l.amount_cents)}</strong>
-            {KIND[l.kind] ? ` · ${KIND[l.kind]}` : ''}{l.has_receipt === false ? ' · no receipt' : ''}
+            {KIND[l.kind] && !isPayback(l) ? ` · ${KIND[l.kind]}` : ''}{l.has_receipt === false ? ' · no receipt' : ''}
           </li>
         ))}
       </ul>

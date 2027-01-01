@@ -116,6 +116,7 @@ export function Dashboard({ isParent, tick, go }: { isParent: boolean; tick: num
         <button className="tile action" onClick={() => go('Reconciliation')}>
           <span className="label">Parents owe Levi</span>
           <span className="big-num">{formatCents(d.bal.parents_owe_levi_approved)}</span>
+          {isParent && d.bal.parents_owe_levi_approved > 0 && <span className="sub">Already gave him cash? Tap to record it</span>}
           {d.bal.parents_owe_levi_pending > 0 && <span className="sub">+ {formatCents(d.bal.parents_owe_levi_pending)} waiting for approval</span>}
         </button>
         <button className="tile action" onClick={() => go('Savings')}>

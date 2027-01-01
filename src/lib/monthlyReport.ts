@@ -16,6 +16,7 @@ export type ReportMove = { date: string; what: string; name: string; kind: strin
 export type ReportInput = {
   month: string; generated: string; refs: Refs; totals: MonthRow; categories: CategoryRow[]; budget: BudgetStatus | null
   txns: ReportTxn[]; inbox: ReportInbox[]; files: ReportFile[]; income: ReportIncome[]; moves: ReportMove[]
+  paybacks: { paid_on: string; amount_cents: number; reason: string }[]
   friends: FriendBalance[]; balances: Balances; settlements: { s: SettlementSummary; payments: SettlementPayment[] }[]
 }
 
@@ -29,7 +30,7 @@ export async function loadReportInput(month: string, refs: Refs): Promise<Report
   const q = async <T,>(p: PromiseLike<{ data: unknown; error: { message: string } | null }>) => {
     const r = await p; if (r.error) throw new ApiError(r.error.message); return r.data as T
   }
-  const [totals, categories, budget, txns, inbox, income, sm, fm, friends, balances, periods] = await Promise.all([
+  const [totals, categories, budget, txns, inbox, income, sm, fm, friends, balances, periods, paybacks] = await Promise.all([
     reports.months(month, month).then((r) => r[0]), reports.categories(month, month), reports.budget(month),
     q<ReportTxn[]>(supabase.from('transactions').select('id,txn_date,merchant,total_cents,approval,payer,payment_method_id,allocation_lines(line_no,amount_cents,bearer,category_id,friend_id,fund_id,description)')
       .eq('status', 'active').gte('txn_date', month).lte('txn_date', end).order('txn_date').order('created_at')),
@@ -42,6 +43,8 @@ export async function loadReportInput(month: string, refs: Refs): Promise<Report
       .select('move_date,kind,amount_cents,funds(name)').eq('status', 'active').gte('move_date', month).lte('move_date', end)),
     reports.friends(), rpc.balances(),
     q<{ id: number }[]>(supabase.from('settlement_periods').select('id').neq('status', 'cancelled').gte('cutoff_date', month).lte('cutoff_date', end).order('id')),
+    q<ReportInput['paybacks']>(supabase.from('family_entries').select('paid_on,amount_cents,reason').eq('kind', 'payback').eq('status', 'active')
+      .gte('paid_on', month).lte('paid_on', end).order('paid_on').order('created_at')),
   ])
   const txnIds = new Set(txns.map((t) => t.id))
   const linked = inbox.filter((r) => r.transaction_id && txnIds.has(r.transaction_id))
@@ -53,7 +56,7 @@ export async function loadReportInput(month: string, refs: Refs): Promise<Report
     ...fm.map((m) => ({ date: m.move_date, what: 'Fund', name: m.funds.name, kind: m.kind, amount_cents: m.amount_cents })),
   ].sort((a, b) => a.date.localeCompare(b.date))
   return { month, generated: new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }), refs, totals, categories, budget,
-           txns, inbox, files, income, moves, friends, balances, settlements: settlements.filter((x) => x.s) }
+           txns, inbox, files, income, moves, paybacks, friends, balances, settlements: settlements.filter((x) => x.s) }
 }
 
 // ---------------------------------------------------------------- report model (pure; tested in monthlyReport.test.ts)
@@ -97,6 +100,10 @@ export function buildReport(d: ReportInput): Block[] {
     if (payments.length) out.push({ t: 'table', cols: [{ h: 'Paid on', w: 70 }, { h: 'How', w: 150 }, { h: 'Direction', w: 160 }, { h: 'Amount', w: 80, right: true }],
       rows: payments.map((p) => [p.paid_on, p.method === 'employment_deduction' ? 'Taken from pay' : p.method === 'cash' ? 'Cash' : 'Other', DIR[p.direction], $(p.amount_cents)]) })
   }
+  if (d.paybacks.length) out.push({ t: 'p', text: 'Cash parents paid back to Levi this month, before a settlement (already taken off what parents owe):' },
+    { t: 'table', cols: [{ h: 'Paid on', w: 70 }, { h: 'For', w: 310 }, { h: 'Amount', w: 80, right: true }],
+      rows: d.paybacks.map((p) => [p.paid_on, p.reason.replace(/^Paid back in cash [^:]*: /, ''), $(-p.amount_cents)]),
+      total: ['Total', '', $(-d.paybacks.reduce((a, p) => a + p.amount_cents, 0))] })
   out.push({ t: 'kv', rows: [['Balance now: Levi owes parents', $(d.balances.levi_owes_parents_approved)],
     ['Balance now: parents owe Levi', $(d.balances.parents_owe_levi_approved)],
     [`Balance now, net: ${DIR[d.balances.net_direction]}`, $(d.balances.net_cents)],

@@ -115,4 +115,15 @@ describe.skipIf(!run)('reconciliation through the API (local stack)', () => {
       p_statement_amount: null, p_note: null })).rejects.toThrow(/parent/)
     expect(await call<unknown[]>(outsider, 'statement_charges', { p_from: '2026-01-01', p_to: '2026-12-31', p_account: null })).toEqual([])
   })
+
+  it('cash already paid back: two parents recording it at the same moment count once', async () => {
+    const t = await call<string>(levi, 'post_expense', { p: expense(debit, 2600, 'parents', gas, '2026-12-08') })
+    await call(jeff, 'approve_transactions', { p_ids: [t] })
+    const before = (await one<{ parents_owe_levi_approved: number }>(levi, 'family_balances')).parents_owe_levi_approved
+    const pay = () => call<number>(jeff, 'record_payback', { p: { idempotency_key: crypto.randomUUID(), paid_on: '2026-12-09', amount_cents: 2600, keys: [`txn:${t}`] } })
+    const r = await Promise.allSettled([pay(), pay()])
+    expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1)
+    expect((await one<{ parents_owe_levi_approved: number }>(levi, 'family_balances')).parents_owe_levi_approved).toBe(before - 2600)
+    expect((await call<{ key: string }[]>(levi, 'payback_options')).some((o) => o.key === `txn:${t}`)).toBe(false)
+  })
 })

@@ -106,6 +106,8 @@ dl.nums dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .recon h4 { margin: 14px 0 6px; font-size: .95rem; }
 ul.plain { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 4px; font-size: .9rem; }
 form.pay { display: grid; gap: 10px; }
+label.check.owed { min-height: 44px; }
+label.check.owed .m { flex: 1; }
 .st-complete, .st-ready { background: #dcfce7; color: #14532d; }
 .st-pending_approvals, .st-pending_parent, .st-pending_levi, .st-partial { background: #fef3c7; color: #78350f; }
 .st-needs_attention { background: #fee2e2; color: #7f1d1d; }

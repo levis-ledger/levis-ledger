@@ -2,6 +2,11 @@
 
 Newest first.
 
+## D-016 (2027-01-01, requested by Jeff): Record cash already paid back to Levi
+- Jeff: "some situations where parents owe levi some money, we may pay him in cash prior to the reconciliation period. We need a place where the parents can record that we already reimbursed that amount."
+- Reconciliation has a "Paid Levi back in cash" box for parents: tick what was paid for, check the amount and date, save. That amount drops out of "Parents owe Levi" and out of the next settlement. Rules: `FINANCIAL_MODEL.md` §19.
+- Choices made: tied to specific purchases rather than a loose lump sum, so nobody has to remember later what the cash was for; parents only; Levi is notified and confirms it at settlement; can't exceed what is owed; removable with a reason, never edited.
+
 ## D-015 (2026-12-19, requested by Jeff): Today's spending amount on the budget
 - Jeff: "Monthly budget should show a per day available balance so Levi can see at a glance how much he has available to spend for the current day."
 - Home and the Savings tab now show "Today you can spend": the month's remaining budget at the start of today divided by the days left (today included), minus anything already spent today. If today's spending passes it, the amount over is shown separately, never as a negative allowance. Rules: `FINANCIAL_MODEL.md` §18.

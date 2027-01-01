@@ -29,7 +29,7 @@ export function GettingStarted({ refs, isParent, onChanged }: { refs: Refs; isPa
 
   const load = useCallback(() => {
     Promise.all([
-      supabase.from('family_entries').select('id,entry_date,direction,kind,amount_cents,reason,approval,status').order('entry_date').order('created_at'),
+      supabase.from('family_entries').select('id,entry_date,direction,kind,amount_cents,reason,approval,status').neq('kind', 'payback').order('entry_date').order('created_at'),
       supabase.from('family_settings').select('levi_age18_date,parental_access_renewed_at,investments_count_toward_target').single(),
     ]).then(([e, s]) => {
       if (e.error || s.error) throw new ApiError((e.error ?? s.error)!.message)

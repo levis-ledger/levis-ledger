@@ -70,7 +70,7 @@ function input(): ReportInput {
     inbox: [{ id: 'r1', state: 'completed', merchant: 'Target', created_at: '2026-03-02T15:00:00Z', transaction_id: 't1', posted_total_cents: 5000 },
             { id: 'r2', state: 'needs_review', merchant: null, created_at: '2026-03-20T15:00:00Z', transaction_id: null, posted_total_cents: null }],
     files: [{ receipt_id: 'r1', page_no: 1, storage_path: 'x/1.jpg', mime: 'image/jpeg' }],
-    income: [], moves: [], friends: [{ friend_id: 3, name: 'Sam', owed_approved: 0, owed_pending: 1000, repaid: 0, forgiven: 0, outstanding: 1000 }],
+    income: [], moves: [], paybacks: [{ paid_on: '2026-03-12', amount_cents: -3000, reason: 'Paid back in cash Mar 12, 2026: Shell' }], friends: [{ friend_id: 3, name: 'Sam', owed_approved: 0, owed_pending: 1000, repaid: 0, forgiven: 0, outstanding: 1000 }],
     balances: { levi_owes_parents_approved: 2000, parents_owe_levi_approved: 0, levi_owes_parents_pending: 0, parents_owe_levi_pending: 0, net_cents: 2000, net_direction: 'levi_owes_parents' },
     settlements: [],
   }
@@ -93,6 +93,7 @@ describe('monthly report', () => {
     const text = JSON.stringify(buildReport(input()))
     expect(text).toContain('Balance now: Levi owes parents","$20.00')
     expect(text).toContain('No settlement had its cut-off in this month.')
+    expect(text).toContain('["2026-03-12","Shell","$30.00"]')   // cash already paid back
   })
   it('makes text safe for the standard PDF font', () => {
     expect(pdfSafe('Café Été – “Best” …')).toBe('Cafe Ete - "Best" ...')
