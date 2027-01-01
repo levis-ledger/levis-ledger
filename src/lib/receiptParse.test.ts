@@ -96,6 +96,8 @@ describe('receipt text rules (tier 2)', () => {
     expect(findDates('12/09/26 18:42')).toEqual(['2026-12-09'])
     expect(findDates('2026-12-09')).toEqual(['2026-12-09'])
     expect(findDates('Dec 9, 2026')).toEqual(['2026-12-09'])
+    expect(findDates('251 3rd StSW     December 23,2026')).toEqual(['2026-12-23'])   // real receipt: no space after the comma
+    expect(findDates('December 23, 2026')).toEqual(['2026-12-23'])
     expect(findDates('09-Dec-2026')).toEqual(['2026-12-09'])
     expect(findDates('13/45/2026')).toEqual([])
     expect(parseReceiptText('Store\n01/05/2027\n12/01/2026\nTotal 1.00', TODAY).date).toBe('2026-12-01')

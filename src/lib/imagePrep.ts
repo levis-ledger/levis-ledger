@@ -85,6 +85,102 @@ export function prepareForOcr(gray: Uint8Array, w: number, h: number): Uint8Arra
   return out
 }
 
+// ---- Straightening -------------------------------------------------------------------------------------------------
+// A receipt photographed at an angle has sloping lines, often sloping more at one end than the other. The reader then
+// loses the far side of each line, or whole sections (real case: a total and its label ended up two lines apart).
+
+const MAX_SLOPE = 0.3          // about 17 degrees either way
+const LEVEL_ENOUGH = 0.012     // under about 0.7 degrees the reader copes; leave the photo untouched
+
+/** Centers of letter-sized dark marks. Table edges, shadows and ruled lines are too big or too thin and are ignored. */
+function letterMarks(g: Uint8Array, w: number, h: number): { x: number; y: number }[] {
+  const seen = new Uint8Array(w * h)
+  const stack = new Int32Array(w * h)
+  const marks: { x: number; y: number }[] = []
+  const maxSide = Math.max(w, h) * 0.04
+  for (let s = 0; s < g.length; s++) {
+    if (seen[s] || g[s] >= 140) continue
+    let top = 0, x0 = w, x1 = 0, y0 = h, y1 = 0
+    stack[top++] = s; seen[s] = 1
+    while (top) {
+      const p = stack[--top], x = p % w, y = (p / w) | 0
+      if (x < x0) x0 = x
+      if (x > x1) x1 = x
+      if (y < y0) y0 = y
+      if (y > y1) y1 = y
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+          const q = ny * w + nx
+          if (!seen[q] && g[q] < 140) { seen[q] = 1; stack[top++] = q }
+        }
+      }
+    }
+    const mw = x1 - x0 + 1, mh = y1 - y0 + 1
+    if (mh >= 8 && mh <= maxSide && mw <= maxSide * 2) marks.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 })
+  }
+  return marks
+}
+
+/**
+ * How much the text lines slope: `mid` at the middle of the photo, `change` from top to bottom. Slopes are rise over
+ * run (positive = downhill to the right). Tries many slopes and keeps the one that lines the letters up in the
+ * tightest rows. Returns level when there is too little text to judge or the gain is small.
+ */
+export function findSlope(g: Uint8Array, w: number, h: number): { mid: number; change: number } {
+  const level = { mid: 0, change: 0 }
+  const marks = letterMarks(g, w, h)
+  if (marks.length < 40) return level
+  const bin = Math.max(2, h / 500), rows = new Float64Array(Math.ceil((h + w) / bin) + 4)
+  const score = (mid: number, change: number) => {
+    rows.fill(0)
+    for (const m of marks) {
+      const r = (m.y - (mid + change * (m.y / h - 0.5)) * (m.x - w / 2) + w / 2) / bin
+      const i = Math.floor(r), t = r - i
+      if (i < 0 || i + 1 >= rows.length) continue
+      rows[i] += 1 - t; rows[i + 1] += t
+    }
+    let s = 0
+    for (let i = 0; i < rows.length; i++) s += rows[i] * rows[i]
+    return s
+  }
+  const base = score(0, 0)
+  let best = { ...level }, bestScore = base
+  const search = (mid: number, change: number, reach: number, step: number) => {
+    for (let a = mid - reach; a <= mid + reach + 1e-9; a += step) {
+      for (let b = change - reach; b <= change + reach + 1e-9; b += step) {
+        if (Math.abs(a) + Math.abs(b) / 2 > MAX_SLOPE) continue
+        const s = score(a, b)
+        if (s > bestScore) { bestScore = s; best = { mid: a, change: b } }
+      }
+    }
+  }
+  search(0, 0, MAX_SLOPE, 0.01)
+  search(best.mid, best.change, 0.01, 0.002)
+  const steepest = Math.abs(best.mid) + Math.abs(best.change) / 2
+  return steepest < LEVEL_ENOUGH || bestScore < base * 1.15 ? level : best
+}
+
+/** Slide each column up or down so the text lines run level. Returns the same image when it is already level. */
+export function straighten(g: Uint8Array, w: number, h: number): Uint8Array {
+  const { mid, change } = findSlope(g, w, h)
+  if (mid === 0 && change === 0) return g
+  const out = new Uint8Array(w * h).fill(255)
+  for (let x = 0; x < w; x++) {
+    const dx = x - w / 2
+    // A point at height y moves to y - slope(y) * dx. Solve that for the y each output row came from.
+    const k = 1 - (change * dx) / h, c = (mid - change / 2) * dx
+    for (let y = 0; y < h; y++) {
+      const sy = (y + c) / k, y0 = Math.floor(sy)
+      if (y0 < 0 || y0 + 1 >= h) continue
+      const t = sy - y0
+      out[y * w + x] = g[y0 * w + x] * (1 - t) + g[(y0 + 1) * w + x] * t
+    }
+  }
+  return out
+}
+
 /** Grayscale bytes -> RGBA for a canvas. */
 export function grayToRgba(g: Uint8Array): Uint8ClampedArray {
   const out = new Uint8ClampedArray(g.length * 4)

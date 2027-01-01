@@ -1,7 +1,7 @@
 # Project status
 
 **Phase:** 7 (production and family acceptance) started 2026-12-17. Phases 1 to 6 are live. Onboarding answers from Jeff received 2026-12-17 (see Phase 7 progress). Settings fix, Getting started and 1/3rd Monthly Savings are live.
-**Last updated:** 2026-12-19
+**Last updated:** 2027-01-01 (receipt photo straightening and date fix, in review; no database change)
 
 ## Done
 - Master Specification saved verbatim as `docs/PRODUCT_REQUIREMENTS.md` (sha256 `8f84f8ea…a3272eec3ba1a273c9f3`).

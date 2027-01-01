@@ -46,6 +46,14 @@ export function ReceiptReview({ id, refs, isParent, onDone, onChanged }: {
     finally { setBusy(null) }
   }
 
+  async function readNow() {
+    // A person asked: start over even if an earlier reading stalled or another device holds it.
+    await rpc.retry(id)
+    setStep(null); setShowText(false)
+    const status = await readReceipt(id, files, refs.rules, false, setStep)
+    if (status === null) throw new Error('Another device is reading this receipt right now. Try again in a minute.')
+  }
+
   async function loadText() {
     const r = await supabase.from('receipt_extractions').select('raw_text').eq('receipt_id', id).order('id', { ascending: false }).limit(1)
     setRawText(r.data?.[0]?.raw_text ?? '(no text)'); setShowText(true)
@@ -116,16 +124,17 @@ export function ReceiptReview({ id, refs, isParent, onDone, onChanged }: {
 
       {open && ['queued', 'processing', 'failed', 'received'].includes(row.status) && (
         <div className="actions">
-          <button disabled={!!busy} onClick={() => act('read', async () => {
-            // A person asked: start over even if an earlier reading stalled or another device holds it.
-            await rpc.retry(id)
-            setStep(null)
-            const status = await readReceipt(id, files, refs.rules, false, setStep)
-            if (status === null) throw new Error('Another device is reading this receipt right now. Try again in a minute.')
-          })}>{busy === 'read' ? (step ?? 'Starting…') : row.status === 'failed' ? 'Try reading again' : 'Read it now'}</button>
+          <button disabled={!!busy} onClick={() => act('read', readNow)}>{busy === 'read' ? (step ?? 'Starting…') : row.status === 'failed' ? 'Try reading again' : 'Read it now'}</button>
           {busy === 'read' && <p className="hint">Keep this screen open. The first reading on a phone takes longer.</p>}
           {busy !== 'read' && error && <p role="alert" className="error">{error}</p>}
           {busy !== 'read' && !error && row.status === 'failed' && row.status_detail && <p role="alert" className="error">{row.status_detail}</p>}
+        </div>
+      )}
+
+      {open && ['needs_review', 'extracted'].includes(row.status) && files.length > 0 && (
+        <div className="actions">
+          <button className="secondary" disabled={!!busy} onClick={() => act('read', readNow)}>{busy === 'read' ? (step ?? 'Starting…') : 'Read the photo again'}</button>
+          <p className="hint">Replaces the details below with a fresh reading. Nothing is saved to the ledger until you confirm.</p>
         </div>
       )}
 
